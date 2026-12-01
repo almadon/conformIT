@@ -9,6 +9,7 @@
 | [Usability and accessibility](accessibility.md) | The options every UI offers and the floor it clears, whatever its theme |
 | [UI copy](ui-copy.md) | Plain labels, empty states and error messages for anything with a screen |
 | [Pinning and keeping up to date](dependency-updates.md) | Pins, updaters, the release cooldown, and recorded exceptions |
+| [Update policy](update-policy.md) | Release cooldown, security deadlines, and how far behind is too far |
 | [Visual style](visual-style.md) | The README graphic, the colour palette, and how a diagram is drawn |
 | [Security posture](security-posture.md) | Credentials, privilege, untrusted input, exposure |
 | [Licensing & provenance](licensing-and-provenance.md) | Dependencies, licences, attribution, clean-room |
