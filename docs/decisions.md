@@ -2061,3 +2061,33 @@ were not run through Dependabot's or Renovate's validators.
 **Cost.** An exception also leaves the cooldown, and the audit cannot judge
 the reason. **What would justify revisiting.** Reasons that stop meaning
 anything, or a project needing the same for `package.json`.
+
+## 37. Projects start on `main`
+
+The maintainer asked that renaming `master` to `main` become a core setup
+rule: the place a project begins, with an audit as a backstop, rather than a
+standalone rule for renaming old repositories. The Projects Coordinator had
+relayed the first request and suggested the details of renaming and the
+exemptions.
+
+**Chosen.** `commit-and-history.md` opens its repository rules with the
+default branch: `git init -b main`, `main` as the creation default on each
+host, then the exemptions (others' repositories, forks following an upstream,
+references to another project's branch) and, secondly, how to bring an older
+repository into line. `templates/AGENTS.md` states it. The audit warns when
+the default branch is not `main`, and when a workflow branch filter or a
+Renovate base branch still names `master`. A README marked exempt skips both.
+
+**Limits.** The default branch comes from the clone's recorded remote HEAD,
+or failing that from which local branches exist; an old local copy can be
+wrong, and a clone made from a local path reflects whatever was checked out
+there. Branch protection, deployment settings and other host-side
+configuration are invisible to it. The host settings named in the standard,
+and what a rename redirects, were not verified against either host's
+documentation in this change (VERIFY).
+
+**Not done:** no repository was renamed. The coordinator reports `master`
+default branches only under one personal account; that list was not checked.
+
+**Cost:** one more warning for old repositories. **What would justify
+revisiting:** the branch records misreporting often enough to mislead.

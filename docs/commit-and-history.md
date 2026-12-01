@@ -14,6 +14,53 @@ BREAKING CHANGE: only when something breaks
 This resolves a real conflict between existing repos. See
 [decisions.md](decisions.md) #1 for the alternative and why it lost.
 
+## The default branch is `main`
+
+Every project **starts** on `main`. It is part of setting a repository up,
+before the first commit, not something to tidy later.
+
+```bash
+git init -b main
+```
+
+Make it the default everywhere a repository can be created, so nobody has to
+remember:
+
+```bash
+git config --global init.defaultBranch main
+```
+
+On GitHub, set the default branch name for new repositories in the account
+and each organization. On Forgejo, the server's default branch setting does
+the same (`DEFAULT_BRANCH` under `[repository]` in its configuration). Check
+a new repository's default branch when you create it.
+
+The rule covers repositories you own. It does not cover someone else's
+repository, a fork kept to follow an upstream, or a reference to another
+project's branch, such as `uses: owner/action@master`: that name is theirs.
+
+**Bringing an older repository into line** is a change with consumers, so look
+before renaming.
+
+1. Find what names the old branch: workflow triggers and conditions, updater
+   base branches, branch protection and rulesets, deployment and GitOps
+   settings (including ones set in a web interface or on a host), raw-file and
+   badge URLs, docs, and scripts.
+2. Rename with the host's own rename function. Do not push a new branch and
+   delete the old one. Read the host's documentation on what a rename
+   redirects, and do not assume that fetches, raw URLs or Action references
+   follow (VERIFY for your host).
+3. Update everything found in step 1, then each local clone's tracking branch
+   and remote HEAD:
+
+```bash
+git branch -m master main && git fetch origin && git branch -u origin/main main && git remote set-head origin -a
+```
+
+The audit warns when a repository's default branch is not `main`, or when its
+own workflows or updater settings still name `master`. It cannot see settings
+held in a web interface or on a server. See decision #37.
+
 ## The subject
 
 Lowercase type, optional scope in parentheses, colon, space, description.

@@ -41,6 +41,10 @@ meant to be loaded into context, not read end to end.
     for significant work. Markdown, human-readable, never committed
     (`chats/` is gitignored).
 
+## Repository setup
+
+The default branch is `main`, from the first commit.
+
 ## This project
 
 [What it is, in one or two sentences. Link to the real README for more.]
