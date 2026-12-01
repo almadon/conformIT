@@ -31,7 +31,7 @@
 #
 # Exit codes: 0 = ran clean, no critical findings. 1 = usage error or a
 # target couldn't be reached at all. 2 = ran clean but at least one
-# target has a likely secret; see the CRITICAL banner in the output.
+# target has a likely secret or a known-malware match; see the CRITICAL banner.
 #
 # Portable to bash 3.2 (macOS system bash).
 set -uo pipefail
@@ -187,11 +187,11 @@ CONFORMIT_TARGETS
   local crit_total
   crit_total="$(cat "$crit_total_file")"
   if [ "$crit_total" -gt 0 ]; then
-    echo "## 🚨 CRITICAL: possible secrets found in $crit_total place(s) across the targets below"
+    echo "## 🚨 CRITICAL: $crit_total critical finding(s) (possible secrets or malicious packages) across the targets below"
     echo
-    echo "Rotate any genuine credential immediately and notify every"
-    echo "collaborator or org member with access. See the flagged repo's"
-    echo "own section below for specifics."
+    echo "Act now. Rotate any genuine credential, and any a malicious package"
+    echo "could have read, and notify every collaborator or org member with"
+    echo "access. See the flagged repo's own section for specifics."
     echo
   fi
 
@@ -237,10 +237,11 @@ cmd_audit_one() {
   conformit_audit_repo "$repo_path" "$label" "$rows_file"
 
   if [ "$CONFORMIT_CRIT" -gt 0 ]; then
-    echo "## 🚨 CRITICAL: possible secret(s) found"
+    echo "## 🚨 CRITICAL: a possible secret or a malicious package was found"
     echo
-    echo "Rotate any genuine credential immediately and notify every"
-    echo "collaborator or org member with access. See details above."
+    echo "Act now. Rotate any genuine credential, and any a malicious package"
+    echo "could have read, and notify every collaborator or org member with"
+    echo "access. See details above."
     echo
   fi
 

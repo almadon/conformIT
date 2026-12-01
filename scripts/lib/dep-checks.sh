@@ -31,7 +31,7 @@ _conformit_dep_emit() {
   [ -z "$out" ] && return 0
   while IFS=$'\t' read -r lvl msg; do
     case "$lvl" in
-      PASS|WARN|FAIL) _conformit_note "$lvl" "$msg" ;;
+      PASS|WARN|FAIL|CRIT) _conformit_note "$lvl" "$msg" ;;
     esac
   done <<CONFORMIT_DEP_OUT
 $out

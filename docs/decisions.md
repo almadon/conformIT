@@ -2114,3 +2114,32 @@ request.
 **What would justify revisiting:** an incident that outlasted the wait; a
 larger study of how long poisoned releases stay available; or deadlines that
 are missed as a matter of course.
+
+## 39. Known malware is critical, and critical vulnerabilities are named with their fix
+
+The maintainer approved making confirmed malware matches critical, and asked
+that critically vulnerable packages be flagged and moved to a corrected
+version quickly. Until now both appeared only inside the ordinary "known
+vulnerabilities" failure.
+
+**Chosen.** A match against an OSV known-malware record (an `MAL-` id or
+alias, not withdrawn) is **CRIT**, which until now meant only a likely secret
+(#13). Like a secret it fails the run, and the policy likewise calls for
+rotating secrets. A vulnerability scored CVSS 9.0 or higher gets its own
+**URGENT** failure naming a version that clears those advisories, or saying
+none is listed. The critical banners no longer assume a secret.
+
+**"Confirmed" means what here:** a record exists and is not withdrawn. The
+audit cannot confirm more than that, records have been wrong before, and the
+message says to contain first and confirm before cleaning up.
+
+**Limits.** A package with no severity score is not marked urgent. Reachability
+and known exploitation are not judged, so the 3-day case is not told apart.
+Suggested versions come from the advisory data and are not tried.
+
+**Verified** with hand-built reports in OSV-Scanner's JSON shape, through the
+helper and through the shell with a stand-in scanner. **Not verified** against
+a real OSV-Scanner run containing these; no real scanner is installed here.
+
+**Cost:** a wrong malware record now fails the run. **What would justify
+revisiting:** false records doing that often enough to be ignored.
