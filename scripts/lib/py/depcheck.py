@@ -174,6 +174,62 @@ def ancestors(rel):
 
 # ---------------------------------------------------------------- osv-summary
 
+CRITICAL_CVSS = 9.0
+
+
+def _is_malware(v):
+    """A known-malware record (OSV `MAL-` id, or an alias of one) that has not
+    been withdrawn."""
+    ids = [v.get("id", "")] + list(v.get("aliases") or [])
+    return not v.get("withdrawn") and any(str(i).startswith("MAL-") for i in ids)
+
+
+def _fixed_version(vulns, name, installed):
+    """The lowest listed fix newer than the installed version, or None."""
+    have = parse_ver(installed or "")
+    found = []
+    for v in vulns:
+        for a in v.get("affected") or []:
+            if str((a.get("package") or {}).get("name", "")).lower() != str(name).lower():
+                continue
+            for r in a.get("ranges") or []:
+                if r.get("type") == "GIT":
+                    continue
+                for ev in r.get("events") or []:
+                    fx = ev.get("fixed")
+                    pv = parse_ver(fx) if fx else None
+                    if pv and (not have or pv > have):
+                        found.append((pv, fx))
+    return min(found)[1] if found else None
+
+
+def _urgent(pkg_name, version, vulns, groups, src):
+    """(malware entry | None, critical entry | None) for one package."""
+    bad = [v for v in vulns if _is_malware(v)]
+    mal = None
+    if bad:
+        mal = f"{pkg_name}@{version} ({bad[0].get('id', '?')}) in {src}"
+    crit_ids = set()
+    for g in groups or []:
+        try:
+            score = float(g.get("max_severity") or 0)
+        except ValueError:
+            continue
+        if score >= CRITICAL_CVSS:
+            crit_ids.update(g.get("ids") or [])
+    crit_vulns = [v for v in vulns if v.get("id") in crit_ids and not _is_malware(v)]
+    crit = None
+    if crit_vulns:
+        # one corrected version that clears every critical advisory: the highest of their lowest fixes
+        fixes = [_fixed_version([v], pkg_name, version) for v in crit_vulns]
+        if all(fixes):
+            target = max(fixes, key=lambda x: parse_ver(x))
+            crit = f"{pkg_name}@{version} -> {target} or later ({crit_vulns[0].get('id', '?')}) in {src}"
+        else:
+            crit = f"{pkg_name}@{version}, no fixed version listed for every advisory: mitigate ({crit_vulns[0].get('id', '?')}) in {src}"
+    return mal, crit
+
+
 def cmd_osv_summary(osv_path, repo):
     try:
         data = json.load(open(osv_path))
@@ -191,6 +247,7 @@ def cmd_osv_summary(osv_path, repo):
 
     by_eco = {}
     locks = set()
+    malware, critical = [], []
     for res in results:
         src = rel(res.get("source", {}).get("path", "?"))
         locks.add(src)
@@ -199,10 +256,20 @@ def cmd_osv_summary(osv_path, repo):
             if not vulns:
                 continue
             p = pkg["package"]
+            mal, crit = _urgent(p.get("name"), p.get("version"), vulns, pkg.get("groups"), src)
+            if mal:
+                malware.append(mal)
+            if crit:
+                critical.append(crit)
             adv = len(pkg.get("groups") or []) or len(vulns)
             by_eco.setdefault(p.get("ecosystem", "?"), {})[
                 (p.get("name"), p.get("version"))
             ] = (adv, src)
+    # The urgent lines come first, so they are not lost under the totals.
+    if malware:
+        emit("CRIT", f"MALICIOUS package(s), {len(malware)} known-malware match(es): {sample(malware, 5)}. Contain now: stop installing and running it and isolate any machine or job that did. Confirm the report (false reports happen), then remove or roll back and rotate every secret that machine or job could read.")
+    if critical:
+        emit("FAIL", f"URGENT: {len(critical)} package(s) with a critical vulnerability (CVSS {CRITICAL_CVSS:g}+). Start the fix now; 7 days is the latest allowed, 3 if exploited and reachable: {sample(critical, 5)}")
     if not by_eco:
         emit("PASS", f"no known vulnerabilities in {len(locks)} lockfile(s) (osv-scanner)")
         return

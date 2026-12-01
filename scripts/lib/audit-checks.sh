@@ -660,7 +660,7 @@ CONFORMIT_LOG
   echo "### $LABEL"
   echo
   if [ "$CONFORMIT_CRIT" -gt 0 ]; then
-    echo "🚨 **CRITICAL: possible secret(s) found. See below and rotate immediately.**"
+    echo "🚨 **CRITICAL: a possible secret or a malicious package was found. See below and act now.**"
     echo
   fi
   printf '%s' "$CONFORMIT_DETAILS"

@@ -10,8 +10,8 @@ name: conformIT reusable audit
 # Two destinations, same split as conformIT's own use (decision #16):
 # the job summary (posted in the CALLER's repo, at whatever visibility
 # that repo has) gets counts only; the caller's own reporting repo gets
-# the full per-finding detail. Report-only except for a likely secret
-# (CRIT), which fails the job outright; see decisions.md #13.
+# the full per-finding detail. Report-only except for a likely secret or a
+# known-malware match (CRIT), which fails the job; see decisions.md #13, #39.
 #
 # Pin this by tag or commit SHA when calling it from another repo
 # (`uses: almadon/conformIT/.github/workflows/reusable-audit.yml@<ref>`),
