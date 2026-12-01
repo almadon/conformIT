@@ -2330,3 +2330,28 @@ declaration at the source is wrong here too. Package names go to deps.dev.
 on a third-party service. **What would justify revisiting:** a high false
 alarm rate, which would argue for letting a project record that it has
 considered a dependency.
+
+## 46. The audit's checks have permanent tests that run on every pull request
+
+Until now each check was tested with fixtures built during the session and then
+thrown away, so nothing stopped a later change from quietly breaking one. The
+standard-library `tests/test_checks.py` keeps the important ones: licence
+classification, the Dependabot cooldown parser (inline and quoted mappings, the
+ecosystems with no semver keys), malware and critical flags in an OSV report,
+the changelog check, the placeholder and private-address scanners including the
+hidden-line case, and default-branch detection. `.github/workflows/tests.yml`
+runs them on every pull request and push to `main`, with read-only permissions
+and no installs. `AGENTS.md` lists the command.
+
+**What writing them found.** A real bug: the changelog check counted a bare
+"Fix bug" as having a type because it starts with "fix". A type is now a label
+(`**Fixed**:`). The cooldown fixtures initially failed for a reason that was the
+fixture's, not the check's: they used a workflow, so the check rightly wanted a
+Dependabot entry for Actions.
+
+**Not covered yet:** the shell wiring end to end, the README and UI checks, the
+zizmor integration, and anything needing the network. Fake addresses in tests
+are assembled from fragments so the repository's own scanners stay quiet.
+
+**Cost:** tests to keep current. **What would justify revisiting:** tests that
+break on every change for reasons unrelated to behaviour.

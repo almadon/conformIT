@@ -247,7 +247,7 @@ def cmd_ui(repo):
 # the words are good. The version scheme is a soft preference and not checked.
 
 CHANGE_TYPES = r"added|changed|fixed|security|deprecated|removed|reverted|docs|documentation|breaking|feat|fix|chore|refactor|perf|build|ci|test|style|revert"
-TYPE_RE = re.compile(r"^\s*[\*_]{0,2}\[?(" + CHANGE_TYPES + r")\b", re.I)
+TYPE_RE = re.compile(r"^\s*[\*_]{0,2}\[?(" + CHANGE_TYPES + r")(\s*\([^)]*\))?[\*_]{0,2}\]?\s*:", re.I)  # a label, as in "**Fixed**:", not a sentence that starts with a verb
 REF_RE = re.compile(r"(#\d+|\b[0-9a-f]{7,40}\b|https?://\S+/(?:commit|pull|issues|compare)/\S+|\bGH-\d+)")
 MIN_ENTRY_CHARS = 40
 

@@ -43,6 +43,7 @@ grep -rn --include='*.md' "$(printf '\xe2\x80\x94')" README.md docs/ templates/ 
                                                               # outside docs/writing-style.md's own examples
 shellcheck -x scripts/conform.sh scripts/lib/*.sh               # must be clean (SC1091 info is expected)
 python3 -m py_compile scripts/lib/py/depcheck.py              # then delete scripts/lib/py/__pycache__
+python3 -B -m unittest discover -s tests              # the checks' own tests; must pass
 bash scripts/conform.sh audit .                              # self-audit
 ```
 
