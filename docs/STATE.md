@@ -5,7 +5,13 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-01. The update policy is adopted for GitHub (#38).
+**Last updated:** 2026-12-01. Merged to `main`: the update policy, malware and
+critical flags, zizmor, a daily audit and the GitHub toolchain, and project
+types (#17 to #21). In progress: a changelog and versioning standard with a check
+and conformIT's own `CHANGELOG.md` (#43, versioning soft). Known gap: the
+reporting token shares a job with the scanners.
+
+Earlier, 2026-12-01. The update policy is adopted for GitHub (#38).
 Known malware is now critical and critical vulnerabilities are named with a fix
 (#39), the audit runs zizmor (#40), runs daily, and a GitHub security
 toolchain is written down with templates (#41). Not run for real: zizmor, a

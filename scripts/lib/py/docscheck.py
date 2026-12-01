@@ -8,6 +8,8 @@ never file contents.
 
     docscheck.py readme <repo>    section presence and order, a graphic near
                                   the top, and relative links that resolve
+    docscheck.py changelog <repo> entries in CHANGELOG.md have a type, a
+                                  reference and enough words (decision #43)
     docscheck.py ui <repo>        usability and accessibility signals in a
                                   repo that has a screen (decision #31)
 
@@ -239,8 +241,57 @@ def cmd_ui(repo):
         emit("PASS", "viewport tag, lang, alt text, motion and focus handling, a text size control and viewport tests all found")
 
 
+# ------------------------------------------------------------------ changelog
+#
+# docs/changelog-and-versioning.md. Reads the shape of each entry, not whether
+# the words are good. The version scheme is a soft preference and not checked.
+
+CHANGE_TYPES = r"added|changed|fixed|security|deprecated|removed|reverted|docs|documentation|breaking|feat|fix|chore|refactor|perf|build|ci|test|style|revert"
+TYPE_RE = re.compile(r"^\s*[\*_]{0,2}\[?(" + CHANGE_TYPES + r")\b", re.I)
+REF_RE = re.compile(r"(#\d+|\b[0-9a-f]{7,40}\b|https?://\S+/(?:commit|pull|issues|compare)/\S+|\bGH-\d+)")
+MIN_ENTRY_CHARS = 40
+
+
+def cmd_changelog(repo):
+    files = tracked(repo)
+    path = next((f for f in files if f.lower() == "changelog.md"), None)
+    if not path:
+        return  # a missing CHANGELOG.md is reported by the required-files check
+    with open(os.path.join(repo, path), encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    entries, cur, started = [], None, False
+    for i, line in lines_outside_fences(text):
+        if re.match(r"^##\s", line):
+            started = True
+            cur = None
+            continue
+        if not started:
+            continue
+        if re.match(r"^[-*]\s+\S", line):
+            cur = [i, line]
+            entries.append(cur)
+        elif cur and re.match(r"^\s+\S", line):
+            cur[1] += " " + line.strip()
+        elif not line.strip():
+            cur = None
+    if not entries:
+        emit("WARN", "CHANGELOG.md has no entries under a release heading")
+        return
+    notype = [e for e in entries if not TYPE_RE.match(re.sub(r"^[-*]\s+", "", e[1]))]
+    noref = [e for e in entries if not REF_RE.search(e[1])]
+    short = [e for e in entries if len(re.sub(r"\s+", " ", REF_RE.sub("", re.sub(r"^[-*]\s+", "", e[1]))).strip()) < MIN_ENTRY_CHARS]
+    problems = []
+    for what, bad in (("no type of change", notype), ("no commit or pull request reference", noref), (f"under {MIN_ENTRY_CHARS} characters, too short to give a reason", short)):
+        if bad:
+            problems.append(f"{len(bad)} of {len(entries)} CHANGELOG.md entries have {what}, e.g. {path}:{bad[0][0]}")
+    for p_ in problems:
+        emit("WARN", p_)
+    if not problems:
+        emit("PASS", f"{len(entries)} CHANGELOG.md entries each have a type, a reference and a description")
+
+
 def main(argv):
-    cmds = {"readme": cmd_readme, "ui": cmd_ui}
+    cmds = {"readme": cmd_readme, "ui": cmd_ui, "changelog": cmd_changelog}
     if len(argv) != 3 or argv[1] not in cmds:
         print(__doc__)
         return 2

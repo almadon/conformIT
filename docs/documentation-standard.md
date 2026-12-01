@@ -19,7 +19,7 @@ Anything a future reader would otherwise have to re-derive belongs in prose.
 | `docs/ownership.md`* | For each thing the project manages: who controls it, how, and why | Someone overwrites a setting the app's own UI owns |
 | `docs/security.md`* | The project's instance of the security posture | Trust boundaries are implicit |
 | `docs/credits.md`* | Dependencies, licences, and what was rejected | Obligations are unknown at release |
-| `CHANGELOG.md` | What changed and why, including reverts | History is only in git log |
+| `CHANGELOG.md` | What changed and why, including reverts, with a type, a reference and a reason for each entry ([changelog-and-versioning.md](changelog-and-versioning.md)) | History is only in git log |
 
 Projects with contributors add `CONTRIBUTING.md`. Projects with a long-range
 shape add `VISION.md`, distinct from `architecture.md` in that it covers what
