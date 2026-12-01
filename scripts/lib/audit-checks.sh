@@ -333,6 +333,53 @@ PY
   return 0
 }
 
+# --- default branch -----------------------------------------------------------
+#
+# commit-and-history.md: a project starts on `main`. The remote's recorded
+# HEAD is the best evidence of a default branch and works the same for any
+# host. A fresh clone has it right; an older local copy may not. With no
+# remote HEAD, fall back to which branches exist. Prints "<name> <source>",
+# or nothing if it cannot tell.
+_conformit_default_branch() {
+  local repo="$1" r ref
+  for r in origin $(git -C "$repo" remote 2>/dev/null | grep -vx origin); do
+    ref="$(git -C "$repo" symbolic-ref --quiet --short "refs/remotes/$r/HEAD" 2>/dev/null)" || continue
+    printf '%s remote\n' "${ref#"$r"/}"
+    return 0
+  done
+  if git -C "$repo" show-ref --verify --quiet refs/heads/main; then
+    echo "main local"
+  elif git -C "$repo" show-ref --verify --quiet refs/heads/master; then
+    echo "master local"
+  fi
+}
+
+# file:line of the repo's own workflow branch filters and updater base
+# branches that still name `master`. Only those settings are read, so another
+# project's `uses: owner/action@master` is never matched.
+_conformit_scan_old_branch_refs() {
+  local repo="$1" f
+  ( cd "$repo" && git ls-files 2>/dev/null ) \
+    | grep -E '^\.(github|forgejo|gitea)/workflows/.*\.ya?ml$|^(\.github/|\.forgejo/|\.gitea/)?\.?renovate(rc)?(\.json5?)?$' \
+    | while IFS= read -r f; do
+      [ -f "$repo/$f" ] || continue
+      awk -v file="$f" '
+        function has_master(s) { return s ~ /(^|[^A-Za-z0-9_.\/-])master([^A-Za-z0-9_.\/-]|$)/ }
+        { line = $0; sub(/(^|[ \t])#.*$/, "", line) }
+        line ~ /(branches|branches-ignore|baseBranches|baseBranchPatterns)["\047]?[ \t]*:/ {
+          rest = line; sub(/^[^:]*:/, "", rest)
+          if (has_master(rest)) print file ":" NR
+          inlist = (rest ~ /^[ \t]*\[?[ \t]*$/)
+          next
+        }
+        inlist {
+          if (line ~ /^[ \t]*(-[ \t]|["\047\]])/) { if (has_master(line)) print file ":" NR }
+          else if (line !~ /^[ \t]*$/) inlist = 0
+        }
+      ' "$repo/$f"
+    done
+}
+
 # --- session-log hygiene ------------------------------------------------------
 #
 # documentation-standard.md's "Session logs": a repo's chats/ directory,
@@ -544,6 +591,23 @@ conformit_audit_repo() {
       count=$(printf '%s\n' "$chats_tracked" | grep -c .)
       sample=$(printf '%s\n' "$chats_tracked" | head -3 | paste -sd '; ' -)
       _conformit_note FAIL "$count file(s) committed under chats/, which should be gitignored: $sample"
+    fi
+  fi
+
+  # --- default branch ---------------------------------------------------------
+  # Skipped for a README marked exempt: a fork follows its upstream's branch.
+  if ! grep -qi '<!--[[:space:]]*conformit:[[:space:]]*exempt' "$REPO/README.md" 2>/dev/null; then
+    local branch_info branch old_refs
+    branch_info="$(_conformit_default_branch "$REPO")"
+    branch="${branch_info% *}"
+    if [ "$branch" = main ]; then
+      _conformit_note PASS "default branch is main"
+    elif [ -n "$branch" ]; then
+      _conformit_note WARN "default branch is \`$branch\`, the standard is \`main\` (read from the ${branch_info##* }'s branch records; a local copy can be out of date)"
+    fi
+    old_refs="$(_conformit_scan_old_branch_refs "$REPO" | sed '/^$/d')"
+    if [ -n "$old_refs" ]; then
+      _conformit_note WARN "$(printf '%s\n' "$old_refs" | grep -c .) workflow or updater branch setting(s) still name master, e.g. $(printf '%s\n' "$old_refs" | head -3 | paste -sd ' ' -)"
     fi
   fi
 

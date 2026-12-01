@@ -5,7 +5,12 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-11-25. Corrected the cooldown check: Dependabot has no
+**Last updated:** 2026-12-01. Projects start on `main`, with an audit warning
+as backstop (decision #37). Pull request #15 (decision #36), closed by
+mistake, was reopened and merged. A revised update policy (decision #38) is
+drafted and waits for the maintainer. No repository has been renamed.
+
+Earlier, 2026-11-25. Corrected the cooldown check: Dependabot has no
 `semver-major-days` for Actions or images, and earlier guidance asked for it
 (decision #34). Placeholder addresses now pass the scanners, and a bug that hid
 a real private address beside an exempt one is fixed (#35). Added a recorded
