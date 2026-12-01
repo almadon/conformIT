@@ -96,10 +96,11 @@ changes what a contributor is agreeing to.
 
 ## The audit warns about dependency licences
 
-Your own licence is **soft**: conformIT asks that you state one and that it be
-true, not which one. A missing `LICENSE` file is a warning, because without one
-all rights are reserved and nobody may legally reuse the code. A private
-repository says so plainly instead.
+Every project has a licence, and a missing `LICENSE` file is a **failure**:
+without one all rights are reserved and nobody may legally reuse the code. A
+private repository says so plainly in the file instead. Which licence is the
+project's own choice, and conformIT takes no view on it, on where it came from,
+or on how it is applied.
 
 What the audit does watch is what you depend on. For the direct, non-dev
 dependencies it can read in npm lockfiles and pinned Python requirements, it

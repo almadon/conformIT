@@ -424,13 +424,14 @@ conformit_audit_repo() {
     fi
   done
 
-  # The project's own licence is a soft requirement: conformIT asks that one be
-  # stated, not which one (decision #45). A missing file is a warning.
+  # Every project has a licence file. Which licence is the project's own choice
+  # and conformIT takes no view on it or on how it is applied; having none is a
+  # failure (decision #45).
   if [ -f "$REPO/LICENSE" ] || [ -f "$REPO/LICENSE.md" ] || [ -f "$REPO/LICENSE.txt" ] \
     || [ -f "$REPO/LICENCE" ] || [ -f "$REPO/COPYING" ]; then
     _conformit_note PASS "licence file present"
   else
-    _conformit_note WARN "no LICENSE file: all rights are reserved by default, so nobody may legally reuse the code. Choose a licence, or say plainly that the repository is private and not licensed for reuse"
+    _conformit_note FAIL "no LICENSE file: all rights are reserved by default, so nobody may legally reuse the code. Add the licence you choose, or state plainly that the repository is private and not licensed for reuse"
   fi
 
   # Conditional: only required if the project has running components,
