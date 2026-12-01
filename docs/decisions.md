@@ -2404,3 +2404,52 @@ and an opt-in.
 **Cost:** one more pinned download to keep current, a secret to manage, and a
 daily message while a failure stands. **What would justify revisiting:** noise
 that makes people mute the channel, which would argue for sending only on change.
+
+## 48. Reports are published from a job that runs no scanner
+
+The gap recorded in #41: the reusable audit installed and ran scanners, then
+used the reporting token in a later step of the same job. A compromised scanner
+(or a scanned repository exploiting one) could have taken the token, which
+writes to the private reporting repository.
+
+**Chosen.** Three jobs. The `audit` job runs the scanners and holds no secret.
+It packs its detail reports and encrypts them to a public certificate
+(`report_certificate`, a repository variable), then uploads the bundle as a
+workflow artifact. The `publish` job, which installs and runs no scanner, holds
+the token and the private key (`report_decryption_key`, a secret). It decrypts
+the bundle and publishes. The `notify` job (#47) is separate from both.
+
+**Why encrypt.** Detail reports can point at a leaked secret's location, and a
+workflow artifact on a public repository is readable by anyone, so a plain
+artifact would publish what the private reporting repository exists to keep
+private. Encrypted, the artifact reveals nothing and only the publish job can
+open it.
+
+**Why validate.** The publish job treats the audit job as untrusted. It accepts
+only plain `.md` regular files with simple names, at most 500 of them, 2 MB
+each and 20 MB in all, and writes the bytes itself, so a crafted bundle cannot
+write outside its folder, plant a symlink or add anything else. A bundle with
+one bad entry writes nothing.
+
+**What a compromised scanner can still do:** write false findings into its own
+report. It can no longer take the token, read the reports of earlier runs, or
+read the bundle.
+
+**Rollout.** Setup is one command, `scripts/setup-report-encryption.sh
+OWNER/REPO`, run by the maintainer, because it changes repository settings. Until
+then the old single-job path runs with a warning on every run, so reports do
+not stop. After it runs, the old path is unused.
+
+**Verified:** 7 tests of the bundle, including path traversal, a symlink, a bad
+name, an oversized file, a wrong key, and a good file beside a bad one; the
+round trip with OpenSSL 4.1; the workflow files parse and the token appears only
+in the old path and the publish job. **Not verified:** the new workflow has not
+run on GitHub, the artifact handoff, or OpenSSL 3 on the runner (the command
+used is the portable `smime` one). The publish step still clones with the token
+in the URL, as before; moving it to a request header is a smaller change not
+made here.
+
+**Cost:** a keypair to create and rotate, a second runner per audit, and a
+fallback that keeps the gap open until setup is done. **What would justify
+revisiting:** the encryption needing more care than the risk it removes, which
+would argue for a GitHub App token with a short life instead.

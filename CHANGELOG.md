@@ -10,6 +10,11 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+- **Security**: The audit no longer needs the reporting token in the job that runs
+  scanners. Reports are encrypted there and published by a separate job that runs
+  no scanner, after the token shared a machine with downloaded tools. One command
+  sets it up; until then the old path runs with a warning.
+  ([#27](https://github.com/almadon/conformIT/pull/27))
 - **Added**: Notifications through Apprise. The audit sends a short message,
   with counts and a link and no finding details, when it finds something
   critical, fails or stops, and a workflow can send one when a build fails. A

@@ -28,6 +28,8 @@ jobs:
     uses: ./.github/workflows/reusable-audit.yml
     with:
       reporting_repo: almadon/conformIT-reporting
+      report_certificate: ${{ vars.CONFORMIT_REPORT_CERT }}
     secrets:
       reporting_token: ${{ secrets.CONFORMIT_REPORTING_TOKEN }}
       apprise_config: ${{ secrets.APPRISE_CONFIG }}
+      report_decryption_key: ${{ secrets.CONFORMIT_REPORT_KEY }}

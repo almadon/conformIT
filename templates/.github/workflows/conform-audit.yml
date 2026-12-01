@@ -59,7 +59,14 @@ jobs:
       targets: |
         - [owner/repo]
       reporting_repo: [owner/reporting-repo-name]
+      # report_certificate: ${{ vars.CONFORMIT_REPORT_CERT }}   # see below
     secrets:
       # Name this whatever you like; it just has to match a real secret
       # in this repo's own settings.
       reporting_token: ${{ secrets.CONFORM_REPORTING_TOKEN }}
+      # Optional, and only for a conformIT release newer than v4 (decisions #47
+      # and #48; v4 does not know these inputs). Publish from a job that holds
+      # the token and runs no scanner, and send notifications. See
+      # docs/notifications.md and scripts/setup-report-encryption.sh.
+      #   report_decryption_key: ${{ secrets.CONFORMIT_REPORT_KEY }}
+      #   apprise_config: ${{ secrets.APPRISE_CONFIG }}
