@@ -5,7 +5,13 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-01. Built, not yet merged: a changelog and versioning
+**Last updated:** 2026-12-01. Merged #22 to #26 and deleted the merged branches.
+In review: reports are published by a job that runs no scanner (#48). Until the
+maintainer runs `scripts/setup-report-encryption.sh`, the old single-job path
+runs with a warning. Not yet run on GitHub: the new three-job audit, a real
+Apprise send, and the other new checks.
+
+Earlier, 2026-12-01. Built, not yet merged: a changelog and versioning
 standard (#43), a no-warranty and not-an-authority statement (#44), dependency
 licence alerts with a required project licence (#45), permanent tests (#46) and
 Apprise notifications (#47). Not yet run for real: a send through Apprise, and
