@@ -63,21 +63,16 @@ The third number is the project's choice, and the project says which:
 A counter is the safer default. Home Assistant's versions are in this shape
 (VERIFY that it counts releases).
 
-**Same-number variants.** Writing a second release as `2026.11.4b`, `4c` works
-in a git tag but **not in a package registry**:
+With a counter, a second release the same day is simply the next number. Do not add letters
+(`4b`, `4c`) to tell releases apart: Python's version rules read them as beta
+and release-candidate markers that sort **before** `2026.11.4`, and npm
+requires valid semver. Where a pre-release is meant, use the ecosystem's own
+form (`2026.11.4b1`, `2026.11.4-rc.1`).
 
-- In Python's rules (PEP 440), `4b` is a beta and `4c` a release candidate. Both
-  sort **before** `2026.11.4`, installers skip them by default, and `4d` is not
-  a valid version.
-- npm requires valid semver, which does not allow `4b` as a patch number.
+This is advised, not required. Some projects have a versioning structure they
+need, and that is fine. Semantic versioning suits a library whose users rely
+on it to judge risk, and a project already on a scheme need not change.
 
-So for anything published to a registry, the second release of the day is simply
-the next number. Keep letters for tags nobody installs by version. Where a
-pre-release is meant, use the ecosystem's own form (`2026.11.4b1`,
-`2026.11.4-rc.1`).
-
-This is a preference. Semantic versioning is fine for a library whose users rely
-on it to judge risk, and a project already on a scheme need not change. State
-which scheme you use in the README or the changelog header. The audit does not
+State which scheme you use in the README or the changelog header. The audit does not
 check the scheme. conformIT's own tags are `v1` to `v4`, which callers pin; they
 stay until a release is cut that is worth moving them for.

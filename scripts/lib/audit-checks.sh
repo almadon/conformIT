@@ -416,13 +416,23 @@ conformit_audit_repo() {
 
   # --- required files, per docs/documentation-standard.md -----------------
   local f
-  for f in README.md LICENSE AGENTS.md docs/STATE.md docs/decisions.md CHANGELOG.md; do
+  for f in README.md AGENTS.md docs/STATE.md docs/decisions.md CHANGELOG.md; do
     if [ -f "$REPO/$f" ]; then
       _conformit_note PASS "\`$f\` present"
     else
       _conformit_note FAIL "\`$f\` missing"
     fi
   done
+
+  # Every project has a licence file. Which licence is the project's own choice
+  # and conformIT takes no view on it or on how it is applied; having none is a
+  # failure (decision #45).
+  if [ -f "$REPO/LICENSE" ] || [ -f "$REPO/LICENSE.md" ] || [ -f "$REPO/LICENSE.txt" ] \
+    || [ -f "$REPO/LICENCE" ] || [ -f "$REPO/COPYING" ]; then
+    _conformit_note PASS "licence file present"
+  else
+    _conformit_note FAIL "no LICENSE file: all rights are reserved by default, so nobody may legally reuse the code. Add the licence you choose, or state plainly that the repository is private and not licensed for reuse"
+  fi
 
   # Conditional: only required if the project has running components,
   # trust boundaries, or dependencies to describe. An outside audit can't

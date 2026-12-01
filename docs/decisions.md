@@ -2234,8 +2234,8 @@ fits no type, or types that keep needing the same exception.
 
 The maintainer asked for changelogs and release notes to be very descriptive,
 naming the type of change, a linked commit or pull request, and the reasoning,
-and for versions to be dates (`2026.11.4`, with letters such as `4b` for
-variants). Then clarified that **versioning is a soft requirement**, and that
+and for versions to be dates (`2026.11.4`). Then clarified that **versioning is
+a soft requirement**, advised but not required, and that
 conformIT's focus is uniformity in credits, documentation quality, security,
 vulnerability fixes, LLM-use disclosure, transparency of decisions and changes,
 housekeeping, and being auditable automatically.
@@ -2249,14 +2249,13 @@ audit does not check the scheme. `project-types.md` now says plainly what is
 core and what is opinion. conformIT's own `CHANGELOG.md` was written to meet
 the rule, which also clears the long-standing missing-file failure.
 
-**Where the maintainer's example needed a caution.** Letter variants such as
-`2026.11.4b` are beta or release-candidate markers in Python's version rules
-(tested with the `packaging` library: `4b` becomes `4b0` and sorts before `4`;
-`4c` becomes `4rc0`; `4d` is invalid), and npm requires valid semver, which
-forbids them as a patch number and leading zeros. So the standard allows them
-for tags nobody installs by version, and says to use the next number for
-anything in a registry. Whether the third number is a day or a counter was not
-stated; the draft recommends a counter and asks projects to say which.
+**Letter variants dropped.** The maintainer first suggested `4b`, `4c` for
+variants of one release, then dropped the idea. Tested with the `packaging`
+library, Python reads `4b` as a beta that sorts before `4`, `4c` as a release
+candidate, and `4d` as invalid, and npm requires valid semver; the standard now
+says a second release is the next number. Whether the third number is a day or
+a counter was not stated; the standard recommends a counter and asks projects
+to say which.
 
 **Not done:** conformIT's tags (`v1` to `v4`, pinned by callers) are unchanged;
 the changelog begins at pull request 3, not at the beginning.
@@ -2290,3 +2289,44 @@ what they say about their own code is theirs.
 
 **Cost:** a few lines on every report. **What would justify revisiting:** a
 report format where the notice is in the way, but not its removal.
+
+## 45. A required project licence, and licence alerts for dependencies
+
+The maintainer asked that conformIT be soft about which licence a project
+chooses, and smart about alerting users to possible licence problems in the
+libraries, SDKs and dependencies they use. First reading: a missing licence is
+a warning. The maintainer then said it should be a failure.
+
+**Chosen.** The project's own licence is the project's choice and conformIT is
+not responsible for its provenance or how it is applied; but a project must
+have one, so a missing `LICENSE` file stays a **failure** (the maintainer
+considered a critical warning and settled on failure). A new `licences` check
+looks up the declared licence of each direct, non-dev npm and pinned PyPI
+dependency on deps.dev, sorts it into permissive, weak copyleft, strong
+copyleft, network copyleft, restricted or unknown, and warns on unknown,
+restricted, network copyleft, strong copyleft against a permissive or unstated
+project licence, and a newest version with stricter terms. Those are warnings,
+each saying it is not legal advice. `OR` takes the least restrictive branch and
+`AND` the most. In short: fail if there is none; warn if the chosen one
+oversteps a dependency's.
+
+**Rejected:** OSV-Scanner's `--licenses` flag, which reports violations against
+an allowlist the project must maintain and does not say why a licence matters;
+and treating any copyleft as an error.
+
+**Verified:** 20 classification cases, and live lookups for npm and PyPI
+packages (MIT, Apache, GPL), under an MIT project and a GPL one, and with the
+network blocked. **Not verified:** the relicensing alert on a real package;
+Cargo (the lookup is written for it but no dependency reader is);
+transitive dependencies; and the project licence detector beyond common
+licences. The detector reads text and manifests, so an unusual licence reads as
+unstated.
+
+**Limits that matter.** It reads declared names, not use. GPL-2.0-only against
+Apache-2.0, LGPL linking and dual licensing are not judged. A missing or wrong
+declaration at the source is wrong here too. Package names go to deps.dev.
+
+**Cost:** warnings some projects will have to read and answer, and a dependency
+on a third-party service. **What would justify revisiting:** a high false
+alarm rate, which would argue for letting a project record that it has
+considered a dependency.

@@ -94,6 +94,39 @@ Defaults:
 Non-commercial or fan projects state that in `CONTRIBUTING.md`, since it
 changes what a contributor is agreeing to.
 
+## The audit warns about dependency licences
+
+Every project has a licence, and a missing `LICENSE` file is a **failure**:
+without one all rights are reserved and nobody may legally reuse the code. A
+private repository says so plainly in the file instead. Which licence is the
+project's own choice, and conformIT takes no view on it, on where it came from,
+or on how it is applied.
+
+What the audit does watch is what you depend on. For the direct, non-dev
+dependencies it can read in npm lockfiles and pinned Python requirements, it
+looks up the **declared** licence on [deps.dev](https://deps.dev) and warns
+when one of these shows up:
+
+| Alert | Why it might matter |
+|---|---|
+| no recognisable licence | no right to use the code can be assumed |
+| source-available, non-commercial or proprietary (for example BUSL, Elastic, CC-BY-NC) | may restrict commercial or competing use |
+| network copyleft (AGPL, SSPL) | may require offering source to people who use a service built with it |
+| strong copyleft (GPL family) in a project under a permissive, weak-copyleft, proprietary or unstated licence | distributing the combined work may carry obligations |
+| the newest version has stricter terms than the one in use | an update could change your obligations |
+
+Where a dependency offers a choice (`MIT OR GPL-3.0`), the least restrictive
+option counts; where several terms apply (`AND`), the most restrictive does.
+Dev-only dependencies are not checked.
+
+**These are prompts, not findings of infringement.** The audit compares licence
+names. It cannot see how a dependency is linked, modified or distributed, which
+is what decides whether an obligation applies, and a declared licence can be
+wrong. It does not read transitive dependencies, Cargo, or licences found in
+source files. conformIT is not a legal authority; take a real question to a
+qualified person. The package names and versions it checks are sent to deps.dev,
+a Google service, as the audit already sends them to the npm and PyPI registries.
+
 ## Clean-room procedure
 
 Required when reimplementing behaviour you've seen in source you can't
