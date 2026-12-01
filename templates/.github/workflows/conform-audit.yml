@@ -36,7 +36,7 @@ name: conform audit
 
 on:
   schedule:
-    - cron: "0 13 * * 1" # weekly; change to taste
+    - cron: "0 13 * * *" # daily: the update policy has a 3-day security deadline
   workflow_dispatch: {}
 
 permissions:

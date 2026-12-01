@@ -17,7 +17,7 @@ name: conformIT audit
 
 on:
   schedule:
-    - cron: "0 13 * * 1" # every Monday, 13:00 UTC
+    - cron: "0 13 * * *" # daily, 13:00 UTC: weekly is too slow for the 3-day deadline (decision #41)
   workflow_dispatch: {}
 
 permissions:
