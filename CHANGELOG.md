@@ -10,6 +10,23 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+- **Added**: Notifications through Apprise. The audit sends a short message,
+  with counts and a link and no finding details, when it finds something
+  critical, fails or stops, and a workflow can send one when a build fails. A
+  target is one Apprise URI per line, with tags to route by severity, kept in an
+  `APPRISE_CONFIG` secret. Chosen so that a person hears about a leak or a
+  malicious package the day it is found. ([#26](https://github.com/almadon/conformIT/pull/26))
+- **Added**: Permanent tests for the audit's checks, run on every pull request,
+  after fixtures built during each change were being thrown away. They found a
+  changelog check that counted "Fix bug" as a typed entry.
+  ([#25](https://github.com/almadon/conformIT/pull/25))
+- **Added**: The audit warns when a dependency's licence may conflict with the
+  project's (unknown, source-available, AGPL or SSPL, GPL against a permissive
+  project, or a newer version with stricter terms). A missing `LICENSE` stays a
+  failure. Neither is legal advice. ([#24](https://github.com/almadon/conformIT/pull/24))
+- **Docs**: State that conformIT gives no warranty and is not a legal or security
+  authority, in the README and at the top of every audit report, so findings read
+  as prompts rather than rulings. ([#23](https://github.com/almadon/conformIT/pull/23))
 - **Docs**: Added a standard for changelogs and versioning, a template, and a
   check that entries have a type, a reference and a reason. Versioning is a soft
   preference, because the standard's focus is transparency of changes, not a

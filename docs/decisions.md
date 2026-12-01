@@ -2355,3 +2355,52 @@ are assembled from fragments so the repository's own scanners stay quiet.
 
 **Cost:** tests to keep current. **What would justify revisiting:** tests that
 break on every change for reasons unrelated to behaviour.
+
+## 47. Notifications through Apprise
+
+The maintainer asked for Apprise to be implemented, configured as a repository
+or organization variable or secret, with one Apprise URI per service, target and
+credential, and defined templates for what to send.
+
+**Chosen.** `scripts/lib/py/notify.py` renders a message from
+`notify/templates.json` and sends it with Apprise. A target is one URI on one
+line, optionally with tags in front (`critical,failure=...`); an untagged line
+receives every event. The configuration is read from `APPRISE_CONFIG`, a secret
+for anything holding a credential (the normal case) or a variable for targets
+that hold none, written to a private temporary file, used once and deleted.
+Events and their tags: `audit-critical`, `audit-failure`, `audit-error`,
+`audit-ok` (a heartbeat), `build-failed` and `vuln-urgent`. The audit workflow
+publishes its counts and a separate `notify` job picks the event from them;
+`reusable-notify.yml` and a `workflow_run` caller template do the same for a
+failed build. Apprise is pinned to 2.3.0, past the update cooldown.
+
+**Decisions inside it.** Messages carry counts and a link, never finding details,
+because a notification can reach a public channel. Values from outside are
+sanitised and are never run as commands or expanded twice. The notification job
+is separate from the scanner job, so credentials never share a machine with the
+scanners, which is the rule the earlier reporting-token gap broke. Having no
+configuration is not an error; a target that fails is. Heartbeats are opt-in,
+because silence cannot otherwise be told from nothing to report.
+
+**"Data templates".** Apprise has its own `${...}` templates, but they only fill
+in values inside a service's URL in a YAML configuration. The message templates
+the maintainer described, which define what is sent, are conformIT's own file.
+
+**Verified:** 11 tests of the sender with a stand-in for the `apprise` program
+(rendering, cleaning of untrusted values, tag and argument handling, file
+permissions, deletion, a failing target without leaking a URI, no targets), the
+workflow files parse, and the audit's count extraction against a real report
+table. **Not verified:** a real send through Apprise to any service, Apprise's
+`all` tag on the command line (documented for its library, assumed here), and
+the exact URI form of any service; those need a live target, and the first run
+with `APPRISE_CONFIG` set is the first real test. Apprise's own dependencies
+are not hash-pinned.
+
+**Not done:** acting, not just telling. There is no automatic revert, fix pull
+request or escalation beyond the tags, and `vuln-urgent` is a template nothing
+sends yet. Those are proposals, and the revert in particular needs write access
+and an opt-in.
+
+**Cost:** one more pinned download to keep current, a secret to manage, and a
+daily message while a failure stands. **What would justify revisiting:** noise
+that makes people mute the channel, which would argue for sending only on change.

@@ -1,0 +1,99 @@
+name: conformIT reusable notify
+
+# Sends one notification through Apprise (decision #47). For events other than
+# the audit's own, such as a failed build; see docs/notifications.md and
+# templates/.github/workflows/notify-on-failure.yml. Sends counts and a link,
+# not finding details. Every value is passed as a typed input, never spliced
+# into a script, so a branch name or workflow name cannot inject commands.
+
+on:
+  workflow_call:
+    inputs:
+      event:
+        description: One of the events in notify/templates.json.
+        type: string
+        required: true
+      repo:
+        type: string
+        required: false
+        default: ""
+      subject:
+        type: string
+        required: false
+        default: ""
+      ref:
+        type: string
+        required: false
+        default: ""
+      sha:
+        type: string
+        required: false
+        default: ""
+      run_url:
+        type: string
+        required: false
+        default: ""
+      package:
+        type: string
+        required: false
+        default: ""
+      detail:
+        type: string
+        required: false
+        default: ""
+      apprise_config:
+        description: Apprise targets with no credential in them; see reusable-audit.yml.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      apprise_config:
+        description: Apprise targets that include credentials.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    env:
+      APPRISE_CONFIG: ${{ secrets.apprise_config || inputs.apprise_config }}
+    steps:
+      - name: Check for targets
+        id: have
+        run: |
+          have="no"
+          [ -n "${APPRISE_CONFIG:-}" ] && have="yes"
+          echo "have_targets=$have" >> "$GITHUB_OUTPUT"
+          echo "targets configured: $have"
+
+      - name: Check out conformIT
+        if: ${{ steps.have.outputs.have_targets == 'yes' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Install Apprise
+        if: ${{ steps.have.outputs.have_targets == 'yes' }}
+        # Pinned to 2.3.0; see reusable-audit.yml for why.
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/apprise-venv
+          /tmp/apprise-venv/bin/pip install --quiet "apprise==2.3.0"
+
+      - name: Send the notification
+        if: ${{ steps.have.outputs.have_targets == 'yes' }}
+        env:
+          EVENT: ${{ inputs.event }}
+          APPRISE_BIN: /tmp/apprise-venv/bin/apprise
+          NOTIFY_REPO: ${{ inputs.repo || github.repository }}
+          NOTIFY_SUBJECT: ${{ inputs.subject }}
+          NOTIFY_REF: ${{ inputs.ref }}
+          NOTIFY_SHA: ${{ inputs.sha }}
+          NOTIFY_RUN_URL: ${{ inputs.run_url }}
+          NOTIFY_PACKAGE: ${{ inputs.package }}
+          NOTIFY_DETAIL: ${{ inputs.detail }}
+        run: python3 scripts/lib/py/notify.py send "$EVENT"

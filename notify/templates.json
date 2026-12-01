@@ -1,0 +1,35 @@
+{
+  "fields": ["repo", "subject", "ref", "sha", "run_url", "crit", "fail", "warn", "passed", "package", "detail"],
+  "events": {
+    "audit-critical": {
+      "tag": "critical",
+      "title": "[CRITICAL] {repo}: {crit} critical finding(s)",
+      "body": "The audit of {repo} found {crit} critical finding(s), a possible leaked secret or a malicious package, and {fail} failure(s). Act now: rotate anything exposed and stop using any flagged package. Details are in the private report. Run: {run_url}"
+    },
+    "audit-failure": {
+      "tag": "failure",
+      "title": "[FAIL] {repo}: {fail} failing check(s)",
+      "body": "The audit of {repo} has {fail} failing check(s) and {warn} warning(s). Run: {run_url}"
+    },
+    "audit-error": {
+      "tag": "error",
+      "title": "[ERROR] {repo}: the audit did not complete",
+      "body": "The audit of {repo} stopped before it finished, so its result is unknown. Run: {run_url}"
+    },
+    "audit-ok": {
+      "tag": "heartbeat",
+      "title": "[OK] {repo}: audit ran",
+      "body": "The audit of {repo} ran: {passed} passing, {warn} warning(s), {fail} failing. This is a heartbeat; if it stops arriving, the audit or the notification path has stopped. Run: {run_url}"
+    },
+    "build-failed": {
+      "tag": "failure",
+      "title": "[BUILD FAILED] {repo}: {subject}",
+      "body": "{subject} failed on {ref} in {repo} (commit {sha}). Run: {run_url}"
+    },
+    "vuln-urgent": {
+      "tag": "urgent",
+      "title": "[URGENT] {repo}: critical vulnerability in {package}",
+      "body": "A critical vulnerability affects {package} in {repo}. Start the fix now: {detail}. Run: {run_url}"
+    }
+  }
+}
