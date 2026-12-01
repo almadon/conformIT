@@ -2201,3 +2201,31 @@ dependencies. Neither is fixed here.
 Actions minutes, and a standing CRIT or crash is seen daily. GitHub can
 disable schedules on a public repository with 60 days of no activity.
 **What would justify revisiting:** report noise, or run cost.
+
+## 42. Project types, traits, and secure defaults
+
+**Types and defaults accepted** by the maintainer; the rows marked new are
+still proposals. Decided: six types (the last named "archived"), and a tool with
+dependencies is scanned, with requirements optional but enabled by default.
+From a review of the standards in a side session,
+which the maintainer asked to be worked on starting here (relayed by that
+session). The standards assume one kind of project.
+
+`docs/project-types.md` proposes six types (library, plugin, service, tool,
+fork, archive), traits that switch rules on whatever the type, three rule
+strengths, a security floor for every type, the difference between what a
+project publishes and what it runs, and what meeting a security deadline means
+for each. An undeclared project is treated as a service.
+
+Traits carry several cases the review found had no sanctioned route: options a
+host application controls, terminal interfaces, wizards that must act before
+the final approval, and data migrations. Rows marked **new** are new
+requirements, not restatements.
+
+**Not done:** the exception format and the review's other items. Existing
+documents still say what they said, including where they conflict. No project
+has been assigned a type, and nothing is enforced.
+
+**Cost:** each project has to classify itself, and a wrong classification
+quietly lowers its bar. **What would justify revisiting:** a real project that
+fits no type, or types that keep needing the same exception.
