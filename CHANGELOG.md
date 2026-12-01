@@ -1,0 +1,72 @@
+# Changelog
+
+Versions: conformIT is tagged `v1` to `v4`, and callers pin a tag (for example
+`@v4`). Releases are not yet cut on a date scheme; see
+[docs/changelog-and-versioning.md](docs/changelog-and-versioning.md). Each entry
+has a type, a link to the pull request, and the reason for the change.
+
+This file starts at pull request 3, after `v4`. Earlier history is in the git
+log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
+
+## Unreleased
+
+- **Docs**: Added a standard for changelogs and versioning, a template, and a
+  check that entries have a type, a reference and a reason. Versioning is a soft
+  preference, because the standard's focus is transparency of changes, not a
+  naming scheme. ([#22](https://github.com/almadon/conformIT/pull/22))
+- **Docs**: Defined six project types, the traits that switch rules on, and a
+  secure default for each, because one set of rules did not fit a library, a
+  plugin and a running service alike. ([#21](https://github.com/almadon/conformIT/pull/21))
+- **Changed**: The audit now runs daily instead of weekly, because the update
+  policy gives a critical, exploited vulnerability three days and a weekly scan
+  cannot meet that. Added a guide to the GitHub security tools and Dependency
+  Review and zizmor templates.
+  ([#20](https://github.com/almadon/conformIT/pull/20))
+- **Added**: The audit runs zizmor, which finds security problems in GitHub
+  Actions workflows, after attacks in March 2026 on scanner Actions that rewrote
+  version tags. CI installs a pinned, checksum-checked release.
+  ([#19](https://github.com/almadon/conformIT/pull/19))
+- **Security**: A match against a known-malware record now counts as critical
+  and fails the run, and a critical (CVSS 9.0 or higher) vulnerability gets its
+  own urgent line naming a fixed version. Both used to be hidden in the general
+  vulnerability count. ([#18](https://github.com/almadon/conformIT/pull/18))
+- **Docs**: Adopted the update policy: 7 and 14 day waits for new releases,
+  deadlines for security fixes, and limits on falling behind.
+  ([#17](https://github.com/almadon/conformIT/pull/17))
+- **Added**: New projects start on `main`, with an audit warning when the
+  default branch is something else or a workflow still names `master`.
+  ([#16](https://github.com/almadon/conformIT/pull/16))
+- **Added**: A comment, `conformit:allow-unpinned` with a reason, records that a
+  requirements file is unpinned on purpose; the floating-reference comment now
+  also needs a reason. Added the guide to pinning and updates.
+  ([#15](https://github.com/almadon/conformIT/pull/15))
+- **Fixed**: The private-address scan dropped a whole line if it held one exempt
+  address, hiding a real address beside it. Placeholder emails, clone URLs and
+  `example` hostnames no longer fail the audit.
+  ([#13](https://github.com/almadon/conformIT/pull/13))
+- **Fixed**: The cooldown check required `semver-major-days` on every Dependabot
+  entry, but Dependabot does not support it for GitHub Actions or Docker, so
+  following it could make Dependabot reject the file.
+  ([#12](https://github.com/almadon/conformIT/pull/12))
+- **Fixed**: A compliant inline `cooldown: {default-days: 7, ...}` was reported
+  as unset, and a commented-out cooldown counted as present.
+  ([#11](https://github.com/almadon/conformIT/pull/11))
+- **Docs**: The em dash rule covers prose and comments, not code.
+  ([#10](https://github.com/almadon/conformIT/pull/10))
+- **Added**: The audit checks usability and accessibility signals in projects
+  with a screen: viewport tag, language, alt text, motion, focus, a text size
+  control, viewport tests. Text size is now a required option.
+  ([#8](https://github.com/almadon/conformIT/pull/8))
+- **Docs**: Usability and accessibility options became the fixed part of the
+  interface standard; colour palettes became examples.
+  ([#7](https://github.com/almadon/conformIT/pull/7))
+- **Docs**: Added the wizard rule: collect answers, show what will happen, and ask
+  before applying. ([#6](https://github.com/almadon/conformIT/pull/6))
+- **Added**: A standard README order, a visual style, UI copy guidance, and a
+  check of README sections, a top graphic and relative links.
+  ([#5](https://github.com/almadon/conformIT/pull/5))
+- **Docs**: Recorded the Consigliere session's proposed design principles with a
+  triage; none adopted. ([#4](https://github.com/almadon/conformIT/pull/4))
+- **Added**: A check that a release-age cooldown is configured, plus dependency
+  and supply-chain checks (known vulnerabilities, outdated packages, Actions and
+  base images). ([#3](https://github.com/almadon/conformIT/pull/3))

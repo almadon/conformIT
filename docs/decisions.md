@@ -2229,3 +2229,38 @@ has been assigned a type, and nothing is enforced.
 **Cost:** each project has to classify itself, and a wrong classification
 quietly lowers its bar. **What would justify revisiting:** a real project that
 fits no type, or types that keep needing the same exception.
+
+## 43. Changelog entries have a type, a reference and a reason; versioning is soft
+
+The maintainer asked for changelogs and release notes to be very descriptive,
+naming the type of change, a linked commit or pull request, and the reasoning,
+and for versions to be dates (`2026.11.4`, with letters such as `4b` for
+variants). Then clarified that **versioning is a soft requirement**, and that
+conformIT's focus is uniformity in credits, documentation quality, security,
+vulnerability fixes, LLM-use disclosure, transparency of decisions and changes,
+housekeeping, and being auditable automatically.
+
+**Chosen.** `docs/changelog-and-versioning.md` defines the three required parts
+of an entry, the types, the extra fields a security entry carries, and a
+template. `docscheck.py changelog` warns on entries with no type, no reference
+or under 40 characters. It reads shape only. Date versions are the stated
+preference, with the third number left to the project (counter or day); the
+audit does not check the scheme. `project-types.md` now says plainly what is
+core and what is opinion. conformIT's own `CHANGELOG.md` was written to meet
+the rule, which also clears the long-standing missing-file failure.
+
+**Where the maintainer's example needed a caution.** Letter variants such as
+`2026.11.4b` are beta or release-candidate markers in Python's version rules
+(tested with the `packaging` library: `4b` becomes `4b0` and sorts before `4`;
+`4c` becomes `4rc0`; `4d` is invalid), and npm requires valid semver, which
+forbids them as a patch number and leading zeros. So the standard allows them
+for tags nobody installs by version, and says to use the next number for
+anything in a registry. Whether the third number is a day or a counter was not
+stated; the draft recommends a counter and asks projects to say which.
+
+**Not done:** conformIT's tags (`v1` to `v4`, pinned by callers) are unchanged;
+the changelog begins at pull request 3, not at the beginning.
+
+**Cost:** more writing per change, and a check that can only tell whether the
+words are there. **What would justify revisiting:** entries padded with
+references just to pass.

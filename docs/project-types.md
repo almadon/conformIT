@@ -46,6 +46,19 @@ A command-line program you publish for others is a **library** for what it
 publishes. "Internal" lowers the documentation burden, never the security one:
 a tool often runs with the most powerful credentials you have.
 
+## What is core and what is opinion
+
+conformIT's focus is **uniformity in** credits, documentation quality,
+security, vulnerability fixes, disclosure of LLM use, transparency of decisions
+and changes, good housekeeping, and **being able to audit all of that
+automatically**. Those are Required, or Defaults with a check.
+
+Design and development preferences are **soft**: the versioning scheme, the
+layout of a README, diagram and colour style, branch conventions beyond `main`.
+They are Defaults or Examples, and the audit never fails a project over them.
+The same goes for a project's own licence: conformIT asks that it be stated and
+true, not which one it is.
+
 ## The floor, for every type
 
 All **Required**:

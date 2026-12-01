@@ -14,4 +14,5 @@ _conformit_docs_checks() {
   [ -f "$py" ] || { _conformit_note WARN "scripts/lib/py/docscheck.py not found: README checks did not run"; return 0; }
   _conformit_dep_emit "$(python3 "$py" readme "$repo")"
   _conformit_dep_emit "$(python3 "$py" ui "$repo")"
+  _conformit_dep_emit "$(python3 "$py" changelog "$repo")"
 }
