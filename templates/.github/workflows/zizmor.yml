@@ -1,0 +1,28 @@
+# Security checks of this repository's own GitHub Actions configuration.
+# See docs/github-security-toolchain.md.
+name: zizmor
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # The action's default is the latest zizmor, which skips the
+          # cooldown. Pin it, and move it by hand after it has aged.
+          version: "1.33.1"
+          # No SARIF upload, so no write permission and no paid feature.
+          advanced-security: false
+          annotations: true

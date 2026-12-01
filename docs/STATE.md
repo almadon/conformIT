@@ -5,7 +5,15 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-01. Projects start on `main`, with an audit warning
+**Last updated:** 2026-12-01. The update policy is adopted for GitHub (#38).
+Known malware is now critical and critical vulnerabilities are named with a fix
+(#39), the audit runs zizmor (#40), runs daily, and a GitHub security
+toolchain is written down with templates (#41). Not run for real: zizmor, a
+real malware record, the new templates. Open: move report publishing to a job
+without scanners, hash-pin semgrep, choose a firewall to try, build the
+deadline checks. Forgejo equivalents are parked.
+
+Earlier, 2026-12-01. Projects start on `main`, with an audit warning
 as backstop (decision #37). Pull request #15 (decision #36), closed by
 mistake, was reopened and merged. A revised update policy (decision #38) is
 drafted and waits for the maintainer. No repository has been renamed.

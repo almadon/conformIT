@@ -2172,3 +2172,32 @@ the release archive.
 
 **Cost:** one more pinned download to keep current by hand. **What would
 justify revisiting:** warnings so numerous that nobody reads them.
+
+## 41. Daily audit, and a security toolchain for GitHub repositories
+
+The maintainer approved the recommended toolchain and a daily audit, for
+GitHub first, with the Forgejo equivalents parked.
+
+**Chosen.** `audit.yml` and the caller template run daily.
+`docs/github-security-toolchain.md` says what every repository and every
+public one runs, the four rules for running any scanner, and what a firewall
+trial has to show. New templates: Dependency Review and zizmor, with Actions
+pinned to commit SHAs of releases at least seven days old, and zizmor's
+version pinned because its Action defaults to the latest.
+
+**Not done.** No firewall has been chosen or tried, and no repository setting
+(security updates, malware alerts) has been changed anywhere.
+
+**Where conformIT falls short of its own rules**, found while writing them:
+the reporting token is used by a later step of the job that installs and runs
+the scanners, so a compromised scanner could get at it; the fix is to publish
+from a separate job. semgrep is installed without hashes for its
+dependencies. Neither is fixed here.
+
+**Verified:** the three workflow files changed or added parse as YAML.
+**Not verified:** none of the new templates has run on GitHub.
+
+**Cost:** a daily run commits to the private reporting repository daily, uses
+Actions minutes, and a standing CRIT or crash is seen daily. GitHub can
+disable schedules on a public repository with 60 days of no activity.
+**What would justify revisiting:** report noise, or run cost.
