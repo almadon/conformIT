@@ -2143,3 +2143,32 @@ a real OSV-Scanner run containing these; no real scanner is installed here.
 
 **Cost:** a wrong malware record now fails the run. **What would justify
 revisiting:** false records doing that often enough to be ignored.
+
+## 40. zizmor checks GitHub Actions configuration in the audit
+
+Approved by the maintainer after the tool research. Workflows are where the
+March 2026 scanner-Action compromises landed, and nothing in the audit read
+them for weaknesses.
+
+**Chosen.** For a repo with `.github/workflows`, the audit runs
+`zizmor --offline --format=sarif` and reports one WARN with counts and a few
+rule and `file:line` samples. WARN because there is no baseline yet. Without
+zizmor installed, or if it fails, the audit says the check did not run or
+complete. CI installs v1.33.1, checksum-checked. `--offline` means no token,
+and also none of zizmor's online audits.
+
+**Rejected:** the zizmor Action inside the audit. Its default installs the
+latest zizmor, which would skip the cooldown; the project template pins a
+version.
+
+**Limits.** zizmor honours the target repository's own ignore settings, so a
+target can silence findings about itself. It reads GitHub Actions only.
+
+**Verified:** the exit codes and flags against zizmor's usage documentation,
+and the parsing and failure handling with a stand-in that writes SARIF.
+**Not verified:** a real zizmor run. It is not installed here and was not
+downloaded; the first CI run is the first real test, including the layout of
+the release archive.
+
+**Cost:** one more pinned download to keep current by hand. **What would
+justify revisiting:** warnings so numerous that nobody reads them.

@@ -6,6 +6,7 @@
 |---|---|---|
 | [gitleaks](https://github.com/gitleaks/gitleaks) | Secret scanning in `scripts/lib/audit-checks.sh` | MIT |
 | [semgrep](https://github.com/semgrep/semgrep) | Static analysis (SAST) in `scripts/lib/audit-checks.sh` | LGPL-2.1 |
+| [zizmor](https://github.com/zizmorcore/zizmor) | Security checks of GitHub Actions configuration, in `scripts/lib/dep-checks.sh` | MIT |
 | [osv-scanner](https://github.com/google/osv-scanner) | Known-vulnerability scan of lockfiles in `scripts/lib/dep-checks.sh` | Apache-2.0 |
 
 **gitleaks**, pinned to v8.30.1. `.github/workflows/reusable-audit.yml`

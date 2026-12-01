@@ -136,6 +136,24 @@ jobs:
           sudo mv osv-scanner /usr/local/bin/osv-scanner
           osv-scanner --version
 
+      - name: Install zizmor
+        # Pinned to v1.33.1 (released 2026-11-22, past the 7-day cooldown of
+        # decision #38), sha256-checked against the digest GitHub records for
+        # the release asset. That comes from the same place as the file, so
+        # it catches a changed or corrupted download, not a compromised
+        # release. MIT; see docs/credits.md.
+        run: |
+          set -euo pipefail
+          cd /tmp
+          curl -sSfL -o zizmor.tar.gz \
+            https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  zizmor.tar.gz" \
+            | sha256sum -c -
+          mkdir -p zizmor-unpack
+          tar -xzf zizmor.tar.gz -C zizmor-unpack
+          sudo install "$(find zizmor-unpack -type f -name zizmor | head -1)" /usr/local/bin/zizmor
+          zizmor --version
+
       - name: Run the audit against every declared target
         # `inputs.targets` is passed through an env var rather than
         # interpolated directly into this script, so a crafted input
