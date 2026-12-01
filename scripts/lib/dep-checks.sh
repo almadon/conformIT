@@ -64,6 +64,28 @@ _conformit_dep_osv() {
   rm -f "$report"
 }
 
+# zizmor (static analysis of GitHub Actions), for repos that have workflows.
+# --offline: no network and no token. In SARIF mode it exits 0 even with
+# findings, so any other exit means the check did not complete. Exit 3 is
+# "no inputs". Note that zizmor honours the target's own ignore settings.
+_conformit_dep_zizmor() {
+  local repo="$1" report rc
+  ( cd "$repo" && git ls-files 2>/dev/null ) | grep -Eq '^\.github/workflows/.+\.ya?ml$' || return 0
+  if ! command -v zizmor >/dev/null 2>&1; then
+    _conformit_note WARN "zizmor not on PATH: GitHub Actions workflow security check did not run"
+    return 0
+  fi
+  report="$(mktemp)"
+  ( cd "$repo" && _conformit_timeout 300 zizmor --offline --format=sarif . >"$report" 2>/dev/null )
+  rc=$?
+  if [ "$rc" -eq 0 ] && [ -s "$report" ]; then
+    _conformit_dep_emit "$(python3 "$CONFORMIT_DEP_LIB_DIR/py/depcheck.py" zizmor-summary "$report" "$repo")"
+  elif [ "$rc" -ne 3 ]; then
+    _conformit_note WARN "zizmor failed (exit $rc), so the workflow security check did not complete"
+  fi
+  rm -f "$report"
+}
+
 _conformit_dep_checks() {
   local repo="$1"
   local py="$CONFORMIT_DEP_LIB_DIR/py/depcheck.py"
@@ -84,6 +106,8 @@ _conformit_dep_checks() {
       _conformit_note WARN "osv-scanner not on PATH: dependency vulnerability check did not run"
     fi
   fi
+
+  _conformit_dep_zizmor "$repo"
 
   # These detect their own subject matter and print nothing if the repo has
   # none of it, so they run unconditionally.

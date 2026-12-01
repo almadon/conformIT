@@ -286,6 +286,35 @@ def cmd_osv_summary(osv_path, repo):
         )
 
 
+# --------------------------------------------------------------------- zizmor
+
+def cmd_zizmor_summary(sarif_path, repo):
+    """Summarise zizmor's SARIF: counts by level, and rule at file:line samples."""
+    try:
+        with open(sarif_path) as fh:
+            runs = json.load(fh)["runs"]
+        results = [r for run in runs for r in (run.get("results") or [])]
+    except Exception:
+        emit("WARN", "zizmor produced no readable SARIF report: workflow check incomplete")
+        return
+    found, levels = [], {}
+    for r in results:
+        if r.get("suppressions"):
+            continue
+        level = r.get("level", "warning")
+        levels[level] = levels.get(level, 0) + 1
+        loc = ((r.get("locations") or [{}])[0]).get("physicalLocation") or {}
+        uri = (loc.get("artifactLocation") or {}).get("uri", "?")
+        line = (loc.get("region") or {}).get("startLine", "?")
+        rule = str(r.get("ruleId", "?")).replace("zizmor/", "")
+        found.append((("error", "warning", "note", "none").index(level) if level in ("error", "warning", "note", "none") else 1, f"{rule} at {uri}:{line}"))
+    if not found:
+        emit("PASS", "zizmor found nothing in the GitHub Actions configuration")
+        return
+    counts = ", ".join(f"{levels[k]} {k}" for k in ("error", "warning", "note", "none") if k in levels)
+    emit("WARN", f"zizmor: {len(found)} finding(s) in GitHub Actions configuration ({counts}), e.g. {sample([t for _, t in sorted(found)], 4)}")
+
+
 # ------------------------------------------------------------------ lockfiles
 
 NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb")
@@ -1057,6 +1086,7 @@ def main(argv):
     cmd, args = argv[1], argv[2:]
     table = {
         "osv-summary": (cmd_osv_summary, 2),
+        "zizmor-summary": (cmd_zizmor_summary, 2),
         "lockfiles": (cmd_lockfiles, 1),
         "outdated": (cmd_outdated, 1),
         "deprecated": (cmd_deprecated, 1),
