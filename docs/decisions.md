@@ -2091,3 +2091,26 @@ default branches only under one personal account; that list was not checked.
 
 **Cost:** one more warning for old repositories. **What would justify
 revisiting:** the branch records misreporting often enough to mislead.
+
+## 38. A release cooldown with security deadlines and a limit on falling behind
+
+**Adopted** by the maintainer on 2026-12-01, for GitHub repositories, after
+research asked for on waiting long enough to avoid poisoned releases while
+patching fast enough not to be exploited. `docs/update-policy.md` holds the
+policy and its evidence.
+
+In short: routine waits of 7 days, and 14 for majors and anything merged
+unreviewed; security fixes get deadlines instead of delays; routine updates
+and exceptions get upper limits. The maintainer added that critically
+vulnerable packages should be flagged and moved to a corrected version as soon
+as possible, so seven days is a limit, not a target.
+
+The waits rest on one very small attack sample and GitHub's account. The
+deadlines and limits are judgement. The audit cannot yet enforce most of them,
+and the document says which. It differs from the Consigliere session's
+proposal of 14 and 30. The Forgejo equivalents are parked at the maintainer's
+request.
+
+**What would justify revisiting:** an incident that outlasted the wait; a
+larger study of how long poisoned releases stay available; or deadlines that
+are missed as a matter of course.
