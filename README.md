@@ -6,8 +6,15 @@ human or a model wrote the line.
 
 **Status: in testing.** Checked against six real repositories via the
 recurring audit below; not yet enforced anywhere through installed
-tooling. This project comes with no warranty or guarantee of fitness for
-any purpose. Use it at your own risk. See [STATE.md](docs/STATE.md).
+tooling. See [STATE.md](docs/STATE.md).
+
+**No warranty, and no authority.** conformIT comes with no warranty or
+guarantee of any kind: not of fitness for any purpose, of stability, or
+against loss of data. Use it at your own risk. It is **not a legal authority
+and not a cybersecurity expert**. Its checks are automated and heuristic, so a
+finding, whether about a licence, a vulnerability or a secret, is a prompt to
+look closer and not legal or security advice, and a clean result is not a
+guarantee. Decide anything that matters with a qualified person.
 
 **LLM use:** this project is built and maintained with substantial AI
 assistance (Claude Code). The standards were drafted by a model from a

@@ -80,6 +80,18 @@ conformit_clone() {
 # A filename-safe name for a spec: owner/repo -> owner-repo, as before.
 conformit_slug() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
 
+# Printed at the top of every report. Findings are prompts to look closer, and
+# a licence or security finding in particular is not an opinion from a lawyer or
+# a security professional. Decision #44.
+conformit_notice() {
+  echo "> conformIT is provided as is, with no warranty or guarantee of any kind,"
+  echo "> including of stability or against loss of data. It is not a legal"
+  echo "> authority or a cybersecurity expert. Its checks are automated and"
+  echo "> heuristic: a finding is a prompt to look, not legal or security advice,"
+  echo "> and a report with no findings is not a guarantee."
+  echo
+}
+
 cmd_audit_all() {
   local detail_dir=""
   local targets_file="$ROOT/registry/targets.yaml"
@@ -137,6 +149,7 @@ cmd_audit_all() {
   echo
   echo "Run: $(date -u +%Y-%m-%dT%H:%MZ)"
   echo
+  conformit_notice
   echo "Read-only. Repos declared in \`$targets_file\`,"
   echo "cloned fresh for this run. Nothing is written back to any target."
   if [ -n "$detail_dir" ]; then
@@ -234,6 +247,7 @@ cmd_audit_one() {
     esac
   fi
 
+  conformit_notice
   conformit_audit_repo "$repo_path" "$label" "$rows_file"
 
   if [ "$CONFORMIT_CRIT" -gt 0 ]; then

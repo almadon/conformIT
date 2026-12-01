@@ -2264,3 +2264,29 @@ the changelog begins at pull request 3, not at the beginning.
 **Cost:** more writing per change, and a check that can only tell whether the
 words are there. **What would justify revisiting:** entries padded with
 references just to pass.
+
+## 44. conformIT gives no warranty and is not a legal or security authority
+
+The maintainer stated that, above all, conformIT is provided with no warranty
+or guarantee of stability, loss of data and the like, and that it is not a
+legal authority or a cybersecurity expert.
+
+**Chosen.** The README's warranty sentence, which only disclaimed fitness for
+any purpose, is replaced by a prominent statement: no warranty or guarantee of
+any kind, including stability and loss of data; not a legal authority; not a
+cybersecurity expert; findings are prompts and not advice; a clean result is
+not a guarantee. Every audit report now opens with a short notice to the same
+effect, since findings are read there and licence and security findings in
+particular should not read as opinions of an authority. The documentation
+standard points to it.
+
+**Why it matters for what follows.** Checks that flag possible licence trouble
+or vulnerabilities describe patterns in files and public data. They cannot tell
+whether a use is lawful or a system is safe, and their messages say so.
+
+**Not done:** the notice is not added to each project's own README. Projects
+already carry their own no-warranty line under the documentation standard, and
+what they say about their own code is theirs.
+
+**Cost:** a few lines on every report. **What would justify revisiting:** a
+report format where the notice is in the way, but not its removal.
