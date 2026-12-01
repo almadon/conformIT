@@ -315,6 +315,195 @@ def cmd_zizmor_summary(sarif_path, repo):
     emit("WARN", f"zizmor: {len(found)} finding(s) in GitHub Actions configuration ({counts}), e.g. {sample([t for _, t in sorted(found)], 4)}")
 
 
+# ------------------------------------------------------------------- licences
+#
+# Alerts, not verdicts: this reads declared licence names from deps.dev and
+# compares families. It cannot know how a dependency is used or distributed.
+# Decision #45. Not legal advice; every message says so.
+
+LIC_RANK = {"permissive": 0, "weak": 1, "strong": 2, "network": 3, "restricted": 4, "unknown": 5}
+_LIC_PERMISSIVE = re.compile(r"^(MIT|MIT-0|ISC|BSD-[0-9A-Z-]+|0BSD|APACHE-[0-9.]+|UNLICENSE|CC0-1\.0|ZLIB|PSF-2\.0|PYTHON-2\.0|BLUEOAK-[0-9.]+|WTFPL|BSL-1\.0|CC-BY-[0-9.]+|OFL-1\.1|LIBPNG|X11|NCSA|POSTGRESQL|UPL-1\.0|AFL-[0-9.]+)$")
+_LIC_WEAK = re.compile(r"^(LGPL-[0-9.]+|MPL-[0-9.]+|EPL-[0-9.]+|CDDL-[0-9.]+|CPL-[0-9.]+|ARTISTIC-[0-9.]+|MS-RL)$")
+_LIC_STRONG = re.compile(r"^(GPL-[0-9.]+|EUPL-[0-9.]+|CC-BY-SA-[0-9.]+|OSL-[0-9.]+|RPL-[0-9.]+)$")
+_LIC_NETWORK = re.compile(r"^(AGPL-[0-9.]+|SSPL-[0-9.]+)$")
+_LIC_RESTRICTED = re.compile(r"^(BUSL-[0-9.]+|ELASTIC-[0-9.]+|COMMONS-CLAUSE|POLYFORM-[A-Z-]+[0-9.]*|CC-BY-NC[A-Z-]*[0-9.]*|CC-BY-ND[A-Z-]*[0-9.]*|FSL-[0-9.]+|SUSTAINABLE-USE[0-9.-]*|PROPRIETARY|COMMERCIAL)$")
+
+
+def lic_token_class(tok):
+    t = re.sub(r"\+$", "", tok.strip().upper())
+    t = re.sub(r"-(ONLY|OR-LATER)$", "", t)
+    if not t or t in ("NOASSERTION", "NONE", "UNLICENSED", "UNKNOWN", "NON-STANDARD") or t.startswith("LICENSEREF-"):
+        return "unknown"
+    for cls, rx in (("restricted", _LIC_RESTRICTED), ("network", _LIC_NETWORK), ("strong", _LIC_STRONG),
+                    ("weak", _LIC_WEAK), ("permissive", _LIC_PERMISSIVE)):
+        if rx.match(t):
+            return cls
+    return "unknown"
+
+
+def lic_expr_class(expr):
+    """Class of one SPDX expression. OR means the user may choose, so the least
+    restrictive branch counts; AND means all apply, so the most restrictive."""
+    expr = expr.strip().strip("()")
+    parts = re.split(r"\s+OR\s+", expr, flags=re.I)
+    if len(parts) > 1:
+        return min((lic_expr_class(p) for p in parts), key=lambda c: LIC_RANK[c])
+    parts = re.split(r"\s+AND\s+", expr, flags=re.I)
+    if len(parts) > 1:
+        return max((lic_expr_class(p) for p in parts), key=lambda c: LIC_RANK[c])
+    return lic_token_class(re.sub(r"\s+WITH\s+.*$", "", expr, flags=re.I))
+
+
+def lic_class(licences):
+    """Most restrictive class across everything the package declares."""
+    if not licences:
+        return "unknown"
+    return max((lic_expr_class(x) for x in licences), key=lambda c: LIC_RANK[c])
+
+
+def project_licence(repo, files):
+    """(label, class) for the project's own licence: manifest first, then LICENSE text."""
+    try:
+        pj = json.loads(read(repo, "package.json") or "{}") if "package.json" in files else {}
+        if isinstance(pj.get("license"), str):
+            return pj["license"], lic_expr_class(pj["license"])
+    except ValueError:
+        pass
+    for f in ("pyproject.toml", "Cargo.toml"):
+        if f in files:
+            m = re.search(r'(?m)^\s*license\s*=\s*"([^"]+)"', read(repo, f))
+            if m:
+                return m.group(1), lic_expr_class(m.group(1))
+    name = next((f for f in files if re.match(r"^(LICENSE|LICENCE|COPYING)(\.\w+)?$", os.path.basename(f)) and "/" not in f), None)
+    if not name:
+        return None, "unknown"
+    t = read(repo, name)
+    tl = re.sub(r"\s+", " ", t).lower()
+    rules = [
+        ("AGPL-3.0", "gnu affero general public license"), ("LGPL", "gnu lesser general public license"),
+        ("GPL-3.0", "gnu general public license version 3"), ("GPL-2.0", "gnu general public license version 2"),
+        ("MPL-2.0", "mozilla public license"), ("Apache-2.0", "apache license version 2.0"),
+        ("MIT", "permission is hereby granted, free of charge"), ("ISC", "isc license"),
+        ("BSD-3-Clause", "redistribution and use in source and binary forms"), ("Unlicense", "this is free and unencumbered software"),
+        ("Proprietary", "all rights reserved"), ("Proprietary", "not licensed for reuse"),
+    ]
+    for label, needle in rules:
+        if needle in tl:
+            return label, lic_expr_class(label)
+    return None, "unknown"
+
+
+def _direct_deps(repo, files):
+    """{ecosystem: {name: (version, dev_only)}}, direct dependencies only."""
+    fileset = set(files)
+    out = {"npm": {}, "pypi": {}, "cargo": {}}
+    for f in files:
+        base = os.path.basename(f)
+        if base == "package.json":
+            try:
+                pj = json.loads(read(repo, f) or "{}")
+            except ValueError:
+                continue
+            lockrel = next((os.path.join(d, "package-lock.json") if d else "package-lock.json" for d in ancestors(f)
+                            if (os.path.join(d, "package-lock.json") if d else "package-lock.json") in fileset), None)
+            if not lockrel:
+                continue
+            try:
+                pk = json.loads(read(repo, lockrel) or "{}").get("packages", {})
+            except ValueError:
+                continue
+            pdir = os.path.dirname(f)
+            for sect, dev in (("dependencies", False), ("optionalDependencies", False), ("devDependencies", True)):
+                for name, spec in (pj.get(sect) or {}).items():
+                    if not isinstance(spec, str) or re.match(r"^(file:|link:|git|http|workspace:|npm:|github:)", spec):
+                        continue
+                    for key in ((pdir + "/node_modules/" + name) if pdir else None, "node_modules/" + name):
+                        if key and key in pk and pk[key].get("version"):
+                            prev = out["npm"].get(name)
+                            out["npm"][name] = (pk[key]["version"], dev and (prev[1] if prev else True))
+                            break
+        elif re.match(r"^requirements.*\.txt$", base):
+            dev = bool(re.search(r"dev|test|ci|lint|docs", base, re.I))
+            for line in read(repo, f).splitlines():
+                m = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)(?:\[[^\]]*\])?\s*==\s*([^\s;#]+)", line)
+                if m:
+                    prev = out["pypi"].get(m.group(1).lower())
+                    out["pypi"][m.group(1).lower()] = (m.group(2), dev and (prev[1] if prev else True))
+    return out
+
+
+def _depsdev_version(eco, name, version):
+    q = urllib.parse.quote(name, safe="")
+    d = NET.json(f"https://api.deps.dev/v3/systems/{eco}/packages/{q}/versions/{urllib.parse.quote(version, safe='')}")
+    return None if d is None else list(d.get("licenses") or [])
+
+
+def _depsdev_latest(eco, name):
+    q = urllib.parse.quote(name, safe="")
+    d = NET.json(f"https://api.deps.dev/v3/systems/{eco}/packages/{q}")
+    if not d:
+        return None
+    for v in d.get("versions") or []:
+        if v.get("isDefault"):
+            return (v.get("versionKey") or {}).get("version")
+    return None
+
+
+def cmd_licences(repo):
+    files = tracked_files(repo)
+    deps = _direct_deps(repo, files)
+    if not any(deps.values()):
+        return
+    plabel, pclass = project_licence(repo, set(files))
+    f0 = NET.failures
+    findings = {"unknown": [], "restricted": [], "network": [], "strong": [], "drift": []}
+    checked = dev_skipped = looked = 0
+    for eco in ("npm", "pypi", "cargo"):
+        for name, (ver, dev) in sorted(deps[eco].items()):
+            if dev:
+                dev_skipped += 1
+                continue
+            if looked >= LOOKUP_CAP:
+                break
+            looked += 1
+            lic = _depsdev_version(eco, name, ver)
+            if lic is None:
+                continue
+            checked += 1
+            cls = lic_class(lic)
+            shown = f"{name}@{ver} ({' + '.join(lic) if lic else 'no licence stated'})"
+            if cls == "unknown":
+                findings["unknown"].append(shown)
+            elif cls == "restricted":
+                findings["restricted"].append(shown)
+            elif cls == "network" and pclass != "network":
+                findings["network"].append(shown)
+            elif cls == "strong" and pclass in ("permissive", "weak", "restricted", "unknown"):
+                findings["strong"].append(shown)
+            if looked <= 30:  # relicensing: the newest version may carry different terms
+                latest = _depsdev_latest(eco, name)
+                if latest and latest != ver:
+                    nl = _depsdev_version(eco, name, latest)
+                    if nl is not None and LIC_RANK[lic_class(nl)] > LIC_RANK[cls] and lic_class(nl) in ("strong", "network", "restricted", "unknown"):
+                        findings["drift"].append(f"{name}: {ver} is {cls}, {latest} is {lic_class(nl)} ({' + '.join(nl) or 'none stated'})")
+    note = " Not legal advice: this compares declared licence names and cannot see how the dependency is used or distributed."
+    proj = f"the project's own licence reads as {plabel or 'unstated'}"
+    if findings["unknown"]:
+        emit("WARN", f"{len(findings['unknown'])} dependenc(ies) with no recognisable licence, so no right to use them can be assumed: {sample(findings['unknown'])}.{note}")
+    if findings["restricted"]:
+        emit("WARN", f"{len(findings['restricted'])} dependenc(ies) under a source-available, non-commercial or proprietary licence that may restrict commercial or competing use: {sample(findings['restricted'])}.{note}")
+    if findings["network"]:
+        emit("WARN", f"{len(findings['network'])} dependenc(ies) under a network-copyleft licence (AGPL, SSPL), which may require offering source to those who use a service built with them; {proj}: {sample(findings['network'])}.{note}")
+    if findings["strong"]:
+        emit("WARN", f"{len(findings['strong'])} dependenc(ies) under a strong-copyleft licence (GPL family) while {proj}; distributing the combined work may carry obligations: {sample(findings['strong'])}.{note}")
+    if findings["drift"]:
+        emit("WARN", f"{len(findings['drift'])} dependenc(ies) whose newest version has stricter terms than the one in use, so an update could change your obligations: {sample(findings['drift'])}.{note}")
+    if NET.failures > f0:
+        emit("WARN", f"{NET.failures - f0} licence lookup(s) failed, so the licence result is incomplete")
+    if checked and not any(findings.values()) and NET.failures == f0:
+        emit("PASS", f"declared licences of {checked} direct dependenc(ies) raised no alert ({proj}; dev-only dependencies not checked). Not legal advice.")
+
+
 # ------------------------------------------------------------------ lockfiles
 
 NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb")
@@ -1087,6 +1276,7 @@ def main(argv):
     table = {
         "osv-summary": (cmd_osv_summary, 2),
         "zizmor-summary": (cmd_zizmor_summary, 2),
+        "licences": (cmd_licences, 1),
         "lockfiles": (cmd_lockfiles, 1),
         "outdated": (cmd_outdated, 1),
         "deprecated": (cmd_deprecated, 1),

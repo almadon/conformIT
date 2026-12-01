@@ -2290,3 +2290,40 @@ what they say about their own code is theirs.
 
 **Cost:** a few lines on every report. **What would justify revisiting:** a
 report format where the notice is in the way, but not its removal.
+
+## 45. A soft project licence, and licence alerts for dependencies
+
+The maintainer asked that conformIT be soft about the licence a project
+chooses, but smart about alerting users to possible licence problems in the
+libraries, SDKs and dependencies they use.
+
+**Chosen.** A missing `LICENSE` file is now a warning, not a failure, with a
+message that says what it means and offers the private-repository wording. A
+new `licences` check looks up the declared licence of each direct, non-dev
+npm and pinned PyPI dependency on deps.dev, sorts it into permissive, weak
+copyleft, strong copyleft, network copyleft, restricted or unknown, and warns
+on unknown, restricted, network copyleft, strong copyleft against a permissive
+or unstated project licence, and a newest version with stricter terms. All
+warnings, each saying it is not legal advice. `OR` takes the least restrictive
+branch and `AND` the most.
+
+**Rejected:** OSV-Scanner's `--licenses` flag, which reports violations against
+an allowlist the project must maintain and does not say why a licence matters;
+and treating any copyleft as an error.
+
+**Verified:** 20 classification cases, and live lookups for npm and PyPI
+packages (MIT, Apache, GPL), under an MIT project and a GPL one, and with the
+network blocked. **Not verified:** the relicensing alert on a real package;
+Cargo (the lookup is written for it but no dependency reader is);
+transitive dependencies; and the project licence detector beyond common
+licences. The detector reads text and manifests, so an unusual licence reads as
+unstated.
+
+**Limits that matter.** It reads declared names, not use. GPL-2.0-only against
+Apache-2.0, LGPL linking and dual licensing are not judged. A missing or wrong
+declaration at the source is wrong here too. Package names go to deps.dev.
+
+**Cost:** warnings some projects will have to read and answer, and a dependency
+on a third-party service. **What would justify revisiting:** a high false
+alarm rate, which would argue for letting a project record that it has
+considered a dependency.
