@@ -47,7 +47,29 @@ on:
           this workflow never creates one.
         type: string
         required: true
+      apprise_config:
+        description: >
+          Optional Apprise notification targets, one URI per line, each
+          optionally preceded by tags (`critical,failure=pover://...`); see
+          docs/notifications.md. Pass a repository or organization variable
+          here only for targets that hold no credential. Anything with a
+          credential goes in the `apprise_config` secret instead.
+        type: string
+        required: false
+        default: ""
+      notify_heartbeat:
+        description: >
+          Also send a short "audit ran" message every run, so that silence
+          means something stopped. Off by default.
+        type: boolean
+        required: false
+        default: false
     secrets:
+      apprise_config:
+        description: >
+          Apprise targets that include credentials, in the same format as the
+          input of that name. Used only by the separate notify job.
+        required: false
       reporting_token:
         description: >
           Fine-grained PAT scoped to reporting_repo only, `contents:
@@ -62,6 +84,11 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.run.outputs.passed }}
+      warn: ${{ steps.run.outputs.warn }}
+      fail: ${{ steps.run.outputs.fail }}
+      crit: ${{ steps.run.outputs.crit }}
     env:
       # Secrets can't be referenced directly in a step's `if:`; see the
       # matching comment in audit.yml, the same fix applied here.
@@ -155,6 +182,7 @@ jobs:
           zizmor --version
 
       - name: Run the audit against every declared target
+        id: run
         # `inputs.targets` is passed through an env var rather than
         # interpolated directly into this script, so a crafted input
         # value is shell text a variable holds, never text the shell
@@ -174,10 +202,19 @@ jobs:
             targets_file="$(mktemp)"
             printf '%s\n' "$CONFORMIT_TARGETS_INPUT" > "$targets_file"
           fi
+          # Keep the exit code, so the counts below are published even when a
+          # critical finding fails this step, and the notify job can read them.
+          set +e
           bash scripts/conform.sh audit --all \
             --targets-file "$targets_file" \
             --detail-dir /tmp/conformit-detail \
-            >> "$GITHUB_STEP_SUMMARY"
+            > /tmp/conformit-summary.md
+          rc=$?
+          set -e
+          cat /tmp/conformit-summary.md >> "$GITHUB_STEP_SUMMARY"
+          awk -F'|' '$4 ~ /^ *[0-9]+ *$/ && $5 ~ /^ *[0-9]+ *$/ && $6 ~ /^ *[0-9]+ *$/ && $7 ~ /^ *[0-9]+ *$/ { p+=$4; w+=$5; f+=$6; c+=$7 } END { printf "passed=%d\nwarn=%d\nfail=%d\ncrit=%d\n", p, w, f, c }' \
+            /tmp/conformit-summary.md >> "$GITHUB_OUTPUT"
+          exit "$rc"
 
       - name: Publish full detail to the private reporting repo
         if: ${{ always() && env.HAVE_REPORTING_TOKEN == 'true' }}
@@ -224,3 +261,67 @@ jobs:
             git commit --quiet -m "chore: update audit reports (run ${GITHUB_RUN_ID})"
             git push --quiet
           fi
+
+  # Notifications run in their own job so the notification credentials never
+  # share a machine with the scanners (decision #41's rule 3). It sends counts
+  # and a link, never finding details (decision #47).
+  notify:
+    needs: audit
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      APPRISE_CONFIG: ${{ secrets.apprise_config || inputs.apprise_config }}
+    steps:
+      - name: Decide what to send
+        id: decide
+        env:
+          CRIT: ${{ needs.audit.outputs.crit }}
+          FAIL: ${{ needs.audit.outputs.fail }}
+          RESULT: ${{ needs.audit.result }}
+          HEARTBEAT: ${{ inputs.notify_heartbeat }}
+        run: |
+          set -euo pipefail
+          event=""
+          if [ "${CRIT:-0}" -gt 0 ]; then event="audit-critical"
+          elif [ "${FAIL:-0}" -gt 0 ]; then event="audit-failure"
+          elif [ "$RESULT" != "success" ]; then event="audit-error"
+          elif [ "$HEARTBEAT" = "true" ]; then event="audit-ok"
+          fi
+          have="no"
+          [ -n "${APPRISE_CONFIG:-}" ] && have="yes"
+          echo "event=$event" >> "$GITHUB_OUTPUT"
+          echo "have_targets=$have" >> "$GITHUB_OUTPUT"
+          echo "event: ${event:-none}; targets configured: $have"
+
+      - name: Check out conformIT
+        if: ${{ steps.decide.outputs.event != '' && steps.decide.outputs.have_targets == 'yes' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Install Apprise
+        if: ${{ steps.decide.outputs.event != '' && steps.decide.outputs.have_targets == 'yes' }}
+        # Pinned to 2.3.0, released 2026-11-20, past the 7-day cooldown of
+        # decision #38. BSD-2-Clause; see docs/credits.md. Its own
+        # dependencies are not hash-pinned, the same gap as semgrep's.
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/apprise-venv
+          /tmp/apprise-venv/bin/pip install --quiet "apprise==2.3.0"
+
+      - name: Send the notification
+        if: ${{ steps.decide.outputs.event != '' && steps.decide.outputs.have_targets == 'yes' }}
+        env:
+          EVENT: ${{ steps.decide.outputs.event }}
+          APPRISE_BIN: /tmp/apprise-venv/bin/apprise
+          NOTIFY_REPO: ${{ github.repository }}
+          NOTIFY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          NOTIFY_CRIT: ${{ needs.audit.outputs.crit }}
+          NOTIFY_FAIL: ${{ needs.audit.outputs.fail }}
+          NOTIFY_WARN: ${{ needs.audit.outputs.warn }}
+          NOTIFY_PASSED: ${{ needs.audit.outputs.passed }}
+        run: python3 scripts/lib/py/notify.py send "$EVENT"

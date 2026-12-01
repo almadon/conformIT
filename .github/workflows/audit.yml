@@ -30,3 +30,4 @@ jobs:
       reporting_repo: almadon/conformIT-reporting
     secrets:
       reporting_token: ${{ secrets.CONFORMIT_REPORTING_TOKEN }}
+      apprise_config: ${{ secrets.APPRISE_CONFIG }}

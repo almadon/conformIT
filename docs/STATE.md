@@ -5,7 +5,14 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-01. Merged to `main`: the update policy, malware and
+**Last updated:** 2026-12-01. Built, not yet merged: a changelog and versioning
+standard (#43), a no-warranty and not-an-authority statement (#44), dependency
+licence alerts with a required project licence (#45), permanent tests (#46) and
+Apprise notifications (#47). Not yet run for real: a send through Apprise, and
+the new workflows. Known gap: the audit job still holds the reporting token
+alongside the scanners; the notification credentials do not.
+
+Earlier, 2026-12-01. Merged to `main`: the update policy, malware and
 critical flags, zizmor, a daily audit and the GitHub toolchain, and project
 types (#17 to #21). In progress: a changelog and versioning standard with a check
 and conformIT's own `CHANGELOG.md` (#43, versioning soft). Known gap: the

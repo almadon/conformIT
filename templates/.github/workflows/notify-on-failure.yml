@@ -1,0 +1,31 @@
+# Tell someone when a workflow fails (decision #47, docs/notifications.md).
+#
+# Copy to .github/workflows/notify-on-failure.yml. Change the workflow names to
+# the ones you want to watch, replace <ref> with a pinned conformIT release or
+# commit, and add the APPRISE_CONFIG secret (or a variable, if it holds no
+# credential). With neither set, this does nothing.
+name: notify on failure
+
+on:
+  workflow_run:
+    workflows: ["ci", "tests"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    permissions:
+      contents: read
+    uses: almadon/conformIT/.github/workflows/reusable-notify.yml@<ref>
+    with:
+      event: build-failed
+      repo: ${{ github.repository }}
+      subject: ${{ github.event.workflow_run.name }}
+      ref: ${{ github.event.workflow_run.head_branch }}
+      sha: ${{ github.event.workflow_run.head_sha }}
+      run_url: ${{ github.event.workflow_run.html_url }}
+      apprise_config: ${{ vars.APPRISE_CONFIG }}
+    secrets:
+      apprise_config: ${{ secrets.APPRISE_CONFIG }}
