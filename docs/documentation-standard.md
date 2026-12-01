@@ -185,6 +185,11 @@ what made it stable, and what would knock it back to testing.
 
 ### No warranty
 
+The same goes for conformIT itself, more strongly: it also disclaims any
+guarantee of stability or against loss of data, and any claim to be a legal
+authority or a cybersecurity expert. See [the README](../README.md) and
+decision #44.
+
 A short, plain disclaimer that the project comes with no warranty or
 guarantee of fitness for any purpose. This isn't legal advice and isn't a
 substitute for a real licence's own warranty language (MIT and most
