@@ -162,11 +162,18 @@ cmd_audit_all() {
   local crit_total_file="$workdir/crit_total"
   echo 0 > "$crit_total_file"
 
-  local repo clone_dir slug detail_target
-  while IFS= read -r repo; do
-    [ -z "$repo" ] && continue
+  local entry repo source clone_dir slug detail_target
+  while IFS= read -r entry; do
+    [ -z "$entry" ] && continue
+    # `owner/name=<path or URL>` reports under owner/name and clones the rest.
+    repo="$entry"
+    source="$entry"
+    if printf '%s' "$entry" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+=.'; then
+      repo="${entry%%=*}"
+      source="${entry#*=}"
+    fi
     clone_dir="$workdir/$(conformit_slug "$repo")"
-    if ! conformit_clone "$repo" "$clone_dir"; then
+    if ! conformit_clone "$source" "$clone_dir"; then
       echo "| $repo | ❌ | n/a | n/a | clone failed | n/a |" >> "$rows_file"
       if [ -n "$detail_dir" ]; then
         slug="$(conformit_slug "$repo")"

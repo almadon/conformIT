@@ -5,7 +5,12 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-03. The three-job audit ran and published for the
+**Last updated:** 2026-12-03. Merged #28. Preparing the first dated release,
+2026.12.1: the reusable audit now audits the caller's own repository by default,
+reporting is optional, and adopter templates and a guide exist (#50). flashDK
+still needs its secret name fixed and its pin moved (the maintainer's).
+
+Earlier, 2026-12-03. The three-job audit ran and published for the
 first time (#48). Found: flashDK publishes nothing because its secret name does
 not match (the maintainer's to fix), and the changelog check rejected
 subheading-style changelogs (#49). No project calls conformIT except flashDK.

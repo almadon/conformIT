@@ -1,0 +1,13 @@
+# Keeps pinned Actions and reusable workflows, conformIT's included, current:
+# each new release arrives as a pull request after a 7-day wait, and a person
+# merges it. Copy to .github/dependabot.yml, or merge this entry into yours.
+# Do not add `semver-major-days` here: Dependabot does not support it for
+# GitHub Actions.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

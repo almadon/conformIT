@@ -31,22 +31,30 @@ on:
     inputs:
       targets:
         description: >
-          Optional inline target list, one `owner/repo` per line (same
-          shape as registry/targets.yaml's bulleted list; the `targets:`
-          wrapper key is cosmetic and not required). Leave unset to use
-          this repo's own default registry/targets.yaml instead - what
-          conformIT's own caller workflow does, since it has no reason
-          to duplicate its own file as an inline string.
+          Optional list of repositories to audit, one per line, `owner/repo`
+          (public ones), in the shape of a bulleted list. Leave unset to audit
+          the repository that is calling this workflow, which works for private
+          repositories too. (conformIT's own scheduled audit, running in
+          conformIT itself, uses its registry/targets.yaml instead.)
         type: string
         required: false
         default: ""
+      self_audit:
+        description: >
+          Audit the calling repository even where `targets` would otherwise
+          fall back to the registry. Used by conformIT to test this path.
+        type: boolean
+        required: false
+        default: false
       reporting_repo:
         description: >
-          owner/repo of the private reporting destination, e.g.
-          flashctrl/flashctrl-reporting. That repo must already exist;
-          this workflow never creates one.
+          Optional owner/repo of a private reporting destination, for example
+          my-org/conform-reporting. That repo must already exist; this
+          workflow never creates one. Without it, results appear only in the
+          run's summary, as counts.
         type: string
-        required: true
+        required: false
+        default: ""
       apprise_config:
         description: >
           Optional Apprise notification targets, one URI per line, each
@@ -110,8 +118,9 @@ jobs:
       # matching comment in audit.yml, the same fix applied here.
       # Whether a token arrived at all, so that an empty one is reported.
       HAS_REPORTING_TOKEN: ${{ secrets.reporting_token != '' }}
+      WANTS_REPORT: ${{ inputs.reporting_repo != '' }}
       # Only true on the old single-job path, when no certificate is given.
-      HAVE_REPORTING_TOKEN: ${{ secrets.reporting_token != '' && inputs.report_certificate == '' }}
+      HAVE_REPORTING_TOKEN: ${{ secrets.reporting_token != '' && inputs.report_certificate == '' && inputs.reporting_repo != '' }}
     steps:
       - name: Check out conformIT
         # A bare actions/checkout inside a called reusable workflow
@@ -127,6 +136,20 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
+
+      - name: Check out the calling repository
+        # Self-audit: the caller's own read-only token fetches it, so private
+        # repositories work and no extra secret enters the scanner job. Only
+        # when no list of targets was given, and not in conformIT's own
+        # scheduled run, which audits its registry.
+        if: ${{ inputs.targets == '' && (inputs.self_audit || github.repository != job.workflow_repository) }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: _target
+          fetch-depth: 50
+          persist-credentials: false
 
       - name: Install gitleaks
         # Pinned to v8.30.1, linux_x64, sha256-verified against the
@@ -209,6 +232,7 @@ jobs:
         # directly into a run: block.
         env:
           CONFORMIT_TARGETS_INPUT: ${{ inputs.targets }}
+          CONFORMIT_SELF: ${{ inputs.targets == '' && (inputs.self_audit || github.repository != job.workflow_repository) }}
           # Only so the Actions-version lookups against api.github.com get
           # the authenticated rate limit (1000/hour, not 60). depcheck.py
           # sends it to api.github.com and nowhere else, and never prints
@@ -220,6 +244,10 @@ jobs:
           if [ -n "$CONFORMIT_TARGETS_INPUT" ]; then
             targets_file="$(mktemp)"
             printf '%s\n' "$CONFORMIT_TARGETS_INPUT" > "$targets_file"
+          elif [ "$CONFORMIT_SELF" = "true" ]; then
+            # `label=path`: report it under the repository's name, not the path.
+            targets_file="$(mktemp)"
+            printf 'targets:\n  - %s=%s\n' "$GITHUB_REPOSITORY" "$GITHUB_WORKSPACE/_target" > "$targets_file"
           fi
           # Keep the exit code, so the counts below are published even when a
           # critical finding fails this step, and the notify job can read them.
@@ -237,7 +265,7 @@ jobs:
 
       - name: Encrypt the detail reports for the publish job
         id: bundle
-        if: ${{ always() && inputs.report_certificate != '' }}
+        if: ${{ always() && inputs.report_certificate != '' && inputs.reporting_repo != '' }}
         env:
           REPORT_CERT: ${{ inputs.report_certificate }}
         run: |
@@ -263,7 +291,7 @@ jobs:
           if-no-files-found: error
 
       - name: Warn that nothing will be published
-        if: ${{ always() && env.HAS_REPORTING_TOKEN != 'true' }}
+        if: ${{ always() && env.WANTS_REPORT == 'true' && env.HAS_REPORTING_TOKEN != 'true' }}
         env:
           REPORTING_REPO: ${{ inputs.reporting_repo }}
         # A caller whose secret name does not match passes an empty string, and

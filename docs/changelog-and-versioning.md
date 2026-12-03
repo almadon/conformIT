@@ -52,6 +52,13 @@ The audit warns when entries have no type, no reference, or are too short to
 give a reason. It reads the shape, not the quality, so a reviewer still reads
 the words. Template: [`templates/CHANGELOG.md`](../templates/CHANGELOG.md).
 
+## Write for a person
+
+Verbose and readable, both. Say what changed and why in whole sentences, as you
+would to a colleague who was away. Release notes open with a short plain summary
+and a section headed **What you need to do**, saying so even when the answer is
+"nothing", before the full list.
+
 ## Backfilling an old project
 
 A project that adopts this late rebuilds its history from the record, and says

@@ -2486,3 +2486,39 @@ be in the public registry; each needs its own caller workflow.
 **Cost:** one more warning on a misconfigured caller, which is the point.
 **What would justify revisiting:** a caller that deliberately runs without
 publishing and finds the warning noise.
+
+## 50. A generic, evergreen audit, and the first dated release
+
+The maintainer asked for the first dated release, `2026.12.1`, and stated three
+things to hold to. `almadon/almadon.dev` is in the public registry only because
+it is conformIT's own reference site. The GitHub Actions workflows must be
+generic and templated, so anyone can set up auditing of their own repositories.
+And conformIT is evergreen: changelogs are verbose and readable, and updates
+reach the repositories and organizations that use it.
+
+**Found before releasing.** The reusable audit was not generic. With `targets`
+unset it audited conformIT's registry, the maintainer's own repositories, and
+published that into the adopter's reporting repository. It required a reporting
+repository, and could not audit a private repository at all.
+
+**Chosen.** With no `targets`, an outside caller audits its own repository from
+a checkout made with the run's read-only token, so private repositories work
+and no secret enters the scanner job. `reporting_repo` is optional. The caller
+template is one file that needs no edit. `docs/adopting.md` explains setup, and
+a smoke test runs the adopter path on every pull request. Release notes open
+with a plain summary and what to do.
+
+**Propagation: Dependabot pull requests, not a moving tag.** A tag that conformIT
+advances would put new code into callers' workflows, some holding reporting
+tokens, with nobody seeing it, and would contradict the update policy's advice
+to pin and wait. A pull request after the cooldown reaches every adopter who
+adds the template and leaves the decision with them. A maintainer who wants
+unattended updates could be offered an opt-in channel; it is not built.
+
+**Not verified:** that Dependabot reads date tags as versions and moves a `v4`
+pin to them; the self-audit from an actual outside repository (the smoke test
+runs it inside conformIT); private repository auditing.
+
+**Cost:** one more path to keep working, and adopters stay on an old release
+until they merge. **What would justify revisiting:** pins going stale across
+adopters despite Dependabot.
