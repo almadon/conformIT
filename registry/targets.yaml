@@ -29,6 +29,7 @@ targets:
   - almadon/novak
   - almadon/novak-integracije
   - almadon/novak-konzol
+  - almadon/almadon.dev
   - almadon/Consigliere
   - almadon/consigliere-fleet-template
   - flashctrl/flashDK

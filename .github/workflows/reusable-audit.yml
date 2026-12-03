@@ -108,6 +108,8 @@ jobs:
     env:
       # Secrets can't be referenced directly in a step's `if:`; see the
       # matching comment in audit.yml, the same fix applied here.
+      # Whether a token arrived at all, so that an empty one is reported.
+      HAS_REPORTING_TOKEN: ${{ secrets.reporting_token != '' }}
       # Only true on the old single-job path, when no certificate is given.
       HAVE_REPORTING_TOKEN: ${{ secrets.reporting_token != '' && inputs.report_certificate == '' }}
     steps:
@@ -260,6 +262,17 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Warn that nothing will be published
+        if: ${{ always() && env.HAS_REPORTING_TOKEN != 'true' }}
+        env:
+          REPORTING_REPO: ${{ inputs.reporting_repo }}
+        # A caller whose secret name does not match passes an empty string, and
+        # the run is otherwise green with nothing published (decision #49).
+        run: |
+          msg="reporting_token is empty, so no report was published to ${REPORTING_REPO}. Check that the secret named in the caller workflow exists, is spelled the same, and is available to this repository."
+          echo "::warning title=Reports not published::$msg"
+          printf '\n> **Reports not published.** %s\n' "$msg" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Warn that the reporting token shares this job
         if: ${{ always() && env.HAVE_REPORTING_TOKEN == 'true' }}
         run: |
@@ -356,6 +369,10 @@ jobs:
           CONFORMIT_SOURCE_REPO: ${{ job.workflow_repository }}
         run: |
           set -euo pipefail
+          if [ -z "${CONFORMIT_REPORTING_TOKEN:-}" ]; then
+            echo "::error title=Reports not published::reporting_token is empty. Check the secret name in the caller workflow."
+            exit 1
+          fi
           git clone --quiet \
             "https://x-access-token:${CONFORMIT_REPORTING_TOKEN}@github.com/${CONFORMIT_REPORTING_REPO}.git" \
             /tmp/reporting-repo

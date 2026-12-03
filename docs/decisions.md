@@ -2453,3 +2453,36 @@ made here.
 fallback that keeps the gap open until setup is done. **What would justify
 revisiting:** the encryption needing more care than the risk it removes, which
 would argue for a GitHub App token with a short life instead.
+
+## 49. First adoption check after the three-job audit: silent non-publishing, subheading changelogs, one uncovered repo
+
+The Projects Coordinator relayed the maintainer's request to make sure GitHub
+audits work across the organizations, and to have projects backfill
+changelogs and start releases.
+
+**Found.** The first scheduled run on the three-job audit (#48) succeeded on
+2026-12-03 and published through the isolated job. Of all repositories in the
+account and organizations that could be seen, one calls the reusable audit:
+`flashctrl/flashDK`. Its last run was green and published **nothing**: the
+caller asks for `secrets.CONFORMIT_REPORTING_TOKEN`, while the organization
+secret it can read is `CONFORM_REPORTING_TOKEN`, so an empty token was passed
+and the publish step was silently skipped. Separately, the changelog check read
+types only from a label on each line, so the common `### Added` subheading
+style was flagged on every entry.
+
+**Chosen.** The audit now says loudly, as a warning and in the job summary,
+when no token arrived and nothing will be published; the publish job fails with
+a clear message in the same case. The changelog check takes the type from a
+subheading. The standard gains how to backfill a changelog (never invent
+reasons, releases or dates) and how to cut a release (never move a published
+tag). `almadon/almadon.dev`, public, active and uncovered, joins the registry.
+
+**Not changed:** each entry still needs a commit or pull request reference,
+which the maintainer asked for; no other repository was edited and no secret
+set. Callers pinned to `v4` get neither this warning nor the newer checks until
+conformIT cuts a release and they move their pin. Private repositories cannot
+be in the public registry; each needs its own caller workflow.
+
+**Cost:** one more warning on a misconfigured caller, which is the point.
+**What would justify revisiting:** a caller that deliberately runs without
+publishing and finds the warning noise.

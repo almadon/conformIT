@@ -136,6 +136,15 @@ class Changelog(unittest.TestCase):
     def test_good_entry_passes(self):
         self.assertTrue(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": self.GOOD}))[0].startswith("PASS"))
 
+    def test_a_subheading_gives_the_type(self):
+        text = "# C\n\n## 1.2.0\n\n### Added\n- Support for a second device, because the first one is discontinued. (#14)\n\n### Bug Fixes\n- The entity no longer disappears after a restart and break automations. (#15)\n"
+        self.assertTrue(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": text}))[0].startswith("PASS"))
+
+    def test_an_untyped_subheading_or_a_new_release_gives_no_type(self):
+        text = "# C\n\n## 1.1.0\n\n### Fixed\n- A long enough line about what was fixed and why it was. (#1)\n\n## 1.0.0\n- A long enough line with no type of its own at all here. (#2)\n\n### Notes\n- Another long enough line that has no type given to it. (#3)\n"
+        out = " ".join(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": text})))
+        self.assertIn("2 of 3 CHANGELOG.md entries have no type", out)
+
     def test_a_sentence_starting_with_a_verb_is_not_a_type(self):
         out = " ".join(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": "# C\n\n## Unreleased\n\n- Fixed the thing that was wrong in the reader, after a report (#4).\n"})))
         self.assertIn("no type of change", out)
