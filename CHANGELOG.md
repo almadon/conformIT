@@ -42,6 +42,11 @@ checks are automated and heuristic.
   every pull request. Added a copy-one-file template, a Dependabot template and a
   guide to setting up and staying current.
   ([#29](https://github.com/almadon/conformIT/pull/29))
+- **Security**: The dependency checks now fetch only `https` addresses, because a
+  host name can come from the repository being scanned, and the audit's first
+  checkout no longer leaves credentials on disk. Found by semgrep and zizmor
+  running on conformIT itself.
+  ([#29](https://github.com/almadon/conformIT/pull/29))
 - **Fixed**: An audit with a misnamed reporting secret ran green and published
   nothing; it now warns loudly. The changelog check reads types from `### Added`
   style subheadings. Added guidance for backfilling changelogs and cutting
