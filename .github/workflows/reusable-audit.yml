@@ -259,6 +259,14 @@ jobs:
           rc=$?
           set -e
           cat /tmp/conformit-summary.md >> "$GITHUB_STEP_SUMMARY"
+          # The counts table, which the summary already shows, so a log proves
+          # what was audited. A self-audit that could not read its own checkout
+          # must not pass quietly.
+          grep '^|' /tmp/conformit-summary.md || true
+          if [ "$CONFORMIT_SELF" = "true" ] && grep -q 'clone failed' /tmp/conformit-summary.md; then
+            echo "::error::could not audit this repository's checkout"
+            rc=1
+          fi
           awk -F'|' '$4 ~ /^ *[0-9]+ *$/ && $5 ~ /^ *[0-9]+ *$/ && $6 ~ /^ *[0-9]+ *$/ && $7 ~ /^ *[0-9]+ *$/ { p+=$4; w+=$5; f+=$6; c+=$7 } END { printf "passed=%d\nwarn=%d\nfail=%d\ncrit=%d\n", p, w, f, c }' \
             /tmp/conformit-summary.md >> "$GITHUB_OUTPUT"
           exit "$rc"
