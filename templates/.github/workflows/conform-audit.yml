@@ -1,37 +1,14 @@
-# conformIT adopter workflow scaffold.
+# conformIT audit for your repository.
 #
-# Copy into your own repo as .github/workflows/conform-audit.yml and
-# fill in the bracketed values. Nothing else needs editing.
+# Copy this file to .github/workflows/conform-audit.yml and commit. That is the
+# whole setup: with nothing else it audits THIS repository, private ones
+# included, using the run's own read-only token, and writes counts to the run
+# summary. No account, no fork, no secret.
 #
-# What this does: calls conformIT's reusable-audit.yml against your own
-# repo, and publishes the full findings to a private reporting repo you
-# create and control. conformIT never sees or holds your credential; it
-# only runs inside your own job, for the duration of your own run. See
-# https://github.com/almadon/conformIT/blob/main/docs/decisions.md #17.
+# Everything below the `uses:` line is optional; uncomment what you want.
+# Full guide: https://github.com/almadon/conformIT/blob/main/docs/adopting.md
 #
-# Two ways to use this, both fine:
-#   - Reference almadon's copy directly (the `uses:` line below, as
-#     written). You get conformIT's standards as-is; upgrading means
-#     bumping the pinned tag when you choose to.
-#   - Fork almadon/conformIT first, then point `uses:` at your own
-#     fork instead (`<your-org>/conformIT/...@<your-tag>`). Do this if
-#     you want to adapt the standards themselves, not just run the
-#     audit against your own repos: you get your own copy of docs/ to
-#     diverge from deliberately, recorded the way conformIT records its
-#     own departures from what it was originally derived from.
-#
-# Before this runs, you need:
-#   1. A private reporting repo (this workflow never creates one). Make it
-#      from the public template:
-#      gh repo create <owner>/<name> --private \
-#        --template almadon/conformIT-reporting-template
-#   2. A fine-grained GitHub PAT scoped to ONLY that repo, with
-#      `Contents: Read and write` and nothing else. Least privilege:
-#      this token should not be able to touch anything but the one
-#      repo it's meant to write reports into.
-#   3. That token added as a secret in THIS repo (not conformIT, not
-#      anywhere else), named to match what's referenced below.
-
+# conformIT comes with no warranty and is not a legal or security authority.
 name: conform audit
 
 on:
@@ -44,30 +21,27 @@ permissions:
 
 jobs:
   audit:
-    # Pinned to a tag, not @main: conformIT's own security-posture.md
-    # rule 8 argues against a floating dependency, and that applies to
-    # conformIT as a dependency of your workflow just as much as it
-    # applies to conformIT's own dependencies. Re-verify and re-pin
-    # deliberately when you want the latest version, don't switch to
-    # @main to avoid doing that.
-    uses: almadon/conformIT/.github/workflows/reusable-audit.yml@v4
-    with:
-      # One `owner/repo` per line; list more than one to audit several
-      # repos in the same run. Leaving `targets` unset does NOT default
-      # to auditing this repo: it falls back to conformIT's OWN
-      # registry/targets.yaml instead. Set this explicitly.
-      targets: |
-        - [owner/repo]
-      reporting_repo: [owner/reporting-repo-name]
-      # report_certificate: ${{ vars.CONFORMIT_REPORT_CERT }}   # see below
-    secrets:
-      # Name this whatever you like, but the name after `secrets.` must match
-      # a secret this repository can read, letter for letter. A name that
-      # matches nothing passes an empty token and nothing is published.
-      reporting_token: ${{ secrets.CONFORM_REPORTING_TOKEN }}
-      # Optional, and only for a conformIT release newer than v4 (decisions #47
-      # and #48; v4 does not know these inputs). Publish from a job that holds
-      # the token and runs no scanner, and send notifications. See
-      # docs/notifications.md and scripts/setup-report-encryption.sh.
-      #   report_decryption_key: ${{ secrets.CONFORMIT_REPORT_KEY }}
-      #   apprise_config: ${{ secrets.APPRISE_CONFIG }}
+    # Pinned to a release. Releases are never moved; a newer one arrives as a
+    # Dependabot pull request (see templates/.github/dependabot.yml).
+    uses: almadon/conformIT/.github/workflows/reusable-audit.yml@2026.12.1
+    # with:
+    #   # Keep the full findings (file and line) in a PRIVATE repository of yours.
+    #   # Make one from https://github.com/almadon/conformIT-reporting-template
+    #   reporting_repo: your-org/conform-reporting
+    #   # Publish from a job that runs no scanner. Run once, from a conformIT
+    #   # checkout:  scripts/setup-report-encryption.sh your-org/this-repo
+    #   report_certificate: ${{ vars.CONFORMIT_REPORT_CERT }}
+    #   # Audit other PUBLIC repositories instead of this one.
+    #   targets: |
+    #     - your-org/repo-one
+    #     - your-org/repo-two
+    #   # A short "audit ran" message each run, so silence means something broke.
+    #   notify_heartbeat: true
+    # secrets:
+    #   # A fine-grained token for ONLY the reporting repository, Contents:
+    #   # read and write. The name after `secrets.` must match your secret
+    #   # exactly, or nothing is published.
+    #   reporting_token: ${{ secrets.CONFORMIT_REPORTING_TOKEN }}
+    #   report_decryption_key: ${{ secrets.CONFORMIT_REPORT_KEY }}
+    #   # Notification targets, one Apprise URI per line (docs/notifications.md).
+    #   apprise_config: ${{ secrets.APPRISE_CONFIG }}

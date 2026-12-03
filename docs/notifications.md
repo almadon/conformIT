@@ -77,7 +77,7 @@ passes the secret in the same way, and can add `notify_heartbeat: true`.
 
 **A failed build.** Copy
 [`templates/.github/workflows/notify-on-failure.yml`](../templates/.github/workflows/notify-on-failure.yml),
-list the workflows to watch, and pin the conformIT reference.
+and list the workflows to watch.
 
 ## Heartbeats
 

@@ -20,6 +20,10 @@
 # niimprint). The standards are not theirs to meet, and a finding in
 # upstream code is not ours to act on.
 #
+# This is conformIT's own list for its own scheduled run, not something an
+# adopter uses or receives (docs/adopting.md). almadon.dev is on it only because
+# it is conformIT's reference site.
+#
 # conformIT audits itself here too, deliberately: it's the one target
 # whose exemptions (docs/decisions.md #10) this same audit script already
 # knows how to read correctly.

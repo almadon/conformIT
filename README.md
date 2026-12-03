@@ -90,6 +90,9 @@ for [`templates/AGENTS.md`](templates/AGENTS.md) and
 [`templates/CLAUDE.md`](templates/CLAUDE.md) (decision #15). Copy both;
 `CLAUDE.md` is one line and doesn't need editing.
 
+**To audit your own repositories, start with
+[docs/adopting.md](docs/adopting.md):** copying one file is the whole setup.
+
 To run the recurring audit against your own repos, from your own
 org, without forking anything: copy
 [`templates/.github/workflows/conform-audit.yml`](templates/.github/workflows/conform-audit.yml).
@@ -109,7 +112,7 @@ Picking wrong doesn't break anything, but it does mean redoing setup
 work later, so it's worth reading both before choosing.
 
 **Reference conformIT directly** (`uses:
-almadon/conformIT/.github/workflows/reusable-audit.yml@v4` in your own
+almadon/conformIT/.github/workflows/reusable-audit.yml@2026.12.1` in your own
 workflow, per [`templates/.github/workflows/conform-audit.yml`](templates/.github/workflows/conform-audit.yml)):
 you get the standards as conformIT defines them, unmodified, and the
 audit tooling stays current with zero effort on your part beyond
@@ -128,7 +131,7 @@ blank page.
 | **Adding your own checks** | Not possible from the caller side | Edit `scripts/lib/audit-checks.sh` directly |
 | **Staying current costs** | One line (the pinned ref) to review per bump | Ongoing: every upstream change is a merge you have to evaluate |
 | **Divergence is** | Impossible by construction | Your responsibility to record, the way decision #1 records anjunatree's rejected slug format instead of pretending it didn't happen |
-| **Setup effort** | A three-line caller workflow, a reporting repo (made from [`almadon/conformIT-reporting-template`](https://github.com/almadon/conformIT-reporting-template)), a scoped PAT | The same, plus you now maintain a second copy of everything conformIT maintains |
+| **Setup effort** | One copied workflow file; optionally a reporting repo (made from [`almadon/conformIT-reporting-template`](https://github.com/almadon/conformIT-reporting-template)), a scoped PAT | The same, plus you now maintain a second copy of everything conformIT maintains |
 | **Right for** | "I want these standards applied to my repos" | "I want to start from these standards and make them mine" |
 
 **The failure mode on each side, stated plainly:**

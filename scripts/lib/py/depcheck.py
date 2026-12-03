@@ -74,6 +74,11 @@ class Net:
     def get(self, url, auth=False, allow_404=False):
         if url in self.cache:
             return self.cache[url]
+        # https only: a host can come from a scanned repo's workflow file, and
+        # urllib would also open file: and other schemes.
+        if not url.startswith("https://"):
+            self.failures += 1
+            return None
         headers = {"User-Agent": UA, "Accept": "application/json"}
         if auth:
             tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -83,6 +88,7 @@ class Net:
         for attempt in range(2):
             try:
                 req = urllib.request.Request(url, headers=headers)
+                # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
                 with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                     body = r.read().decode("utf-8", "replace")
                 break

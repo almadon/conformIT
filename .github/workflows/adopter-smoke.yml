@@ -1,0 +1,17 @@
+# Runs the reusable audit the way an adopter's smallest caller does: no targets,
+# no reporting repository, no secrets. It audits this repository from a checkout,
+# so the path other people use is exercised on every pull request before a
+# release pins it (decision #50).
+name: adopter smoke test
+
+on:
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    uses: ./.github/workflows/reusable-audit.yml
+    with:
+      self_audit: true

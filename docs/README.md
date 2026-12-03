@@ -10,6 +10,7 @@
 | [UI copy](ui-copy.md) | Plain labels, empty states and error messages for anything with a screen |
 | [Pinning and keeping up to date](dependency-updates.md) | Pins, updaters, the release cooldown, and recorded exceptions |
 | [Project types](project-types.md) | Six types, their traits, and the secure default for each |
+| [Set up auditing](adopting.md) | Auditing your own repositories, and keeping the pin current |
 | [Notifications](notifications.md) | Telling a person when the audit or a build needs them, through Apprise |
 | [GitHub security toolchain](github-security-toolchain.md) | The tools a GitHub repository runs, and the rules for running a scanner |
 | [Changelog and versioning](changelog-and-versioning.md) | What a changelog entry holds, and date versions as a soft preference |

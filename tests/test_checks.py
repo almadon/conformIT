@@ -130,6 +130,29 @@ class OsvSummary(unittest.TestCase):
         self.assertFalse([l for l in helper(DEPCHECK, "osv-summary", path, d) if "URGENT" in l])
 
 
+class Network(unittest.TestCase):
+    def test_only_https_is_fetched(self):
+        dc = load(DEPCHECK, "depcheck_net")
+        net = dc.Net()
+        for url in ("file:///etc/hosts", "http://example.com/", "ftp://example.com/x"):
+            with self.subTest(url=url):
+                self.assertIsNone(net.get(url))
+        self.assertEqual(net.failures, 3)
+
+
+class Targets(unittest.TestCase):
+    def test_a_labelled_path_is_reported_under_its_label(self):
+        target = repo({"README.md": "# x\n"})
+        listing = os.path.join(tempfile.mkdtemp(), "t.yaml")
+        with open(listing, "w") as fh:
+            fh.write(f"targets:\n  - owner/name={target}\n")
+        out = bash(f"PATH=/usr/bin:/bin:$PATH bash scripts/conform.sh audit --all --targets-file {listing} 2>/dev/null")
+        rows = [l for l in out.splitlines() if l.startswith("| owner/name |")]
+        self.assertEqual(len(rows), 1, out[-600:])
+        self.assertNotIn("clone failed", rows[0])
+        self.assertNotIn(target, rows[0])
+
+
 class Changelog(unittest.TestCase):
     GOOD = "# Changelog\n\n## Unreleased\n\n- **Fixed**: The setting was read wrongly, so users saw the wrong value on every start.\n  ([#4](https://github.com/o/r/pull/4), `abc1234`)\n"
 

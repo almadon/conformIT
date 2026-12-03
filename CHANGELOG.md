@@ -1,15 +1,52 @@
 # Changelog
 
-Versions: conformIT is tagged `v1` to `v4`, and callers pin a tag (for example
-`@v4`). Releases are not yet cut on a date scheme; see
-[docs/changelog-and-versioning.md](docs/changelog-and-versioning.md). Each entry
-has a type, a link to the pull request, and the reason for the change.
+Versions: releases are dated, `YEAR.MONTH.NUMBER`, starting with `2026.12.1`.
+The older tags `v1` to `v4` stay where they are. A release tag is never moved.
+Each entry has a type, a link to the pull request, and the reason for the change.
 
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+## [2026.12.1] - 2026-12-03
+
+The first dated release, and the first since `v4`. conformIT now checks much
+more than documentation: where your dependencies and workflows are exposed,
+whether new releases wait before you adopt them, licences, and the basics of
+usability. It can tell you when something needs you, and it is easier to set up
+for your own repositories: one copied file audits the repository it is in.
+
+conformIT comes with no warranty and is not a legal or security authority. Its
+checks are automated and heuristic.
+
+### What you need to do
+
+1. **Move your pin** from `@v4` to `@2026.12.1`. After that, Dependabot can
+   propose new releases; see `docs/adopting.md`.
+2. **Expect new findings.** Most are warnings. Two things now fail loudly: a
+   match against known malware is critical and fails the run, and a critical
+   vulnerability gets its own urgent line.
+3. **If you publish reports,** check that the secret named in your workflow
+   matches one your repository can read. A mismatch now warns.
+4. **If you left `targets` unset,** it now audits your own repository. Before,
+   it audited conformIT's own list, which was wrong.
+5. **Optional:** publish from a job with no scanner
+   (`scripts/setup-report-encryption.sh`), and add notifications.
+
+### Changes
+
+- **Fixed**: The reusable audit is now usable by anyone. With no `targets` it
+  audits the calling repository, private ones included, instead of conformIT's
+  own list; a reporting repository is optional; and a smoke test runs that path on
+  every pull request. Added a copy-one-file template, a Dependabot template and a
+  guide to setting up and staying current.
+  ([#29](https://github.com/almadon/conformIT/pull/29))
+- **Security**: The dependency checks now fetch only `https` addresses, because a
+  host name can come from the repository being scanned, and the audit's first
+  checkout no longer leaves credentials on disk. Found by semgrep and zizmor
+  running on conformIT itself.
+  ([#29](https://github.com/almadon/conformIT/pull/29))
 - **Fixed**: An audit with a misnamed reporting secret ran green and published
   nothing; it now warns loudly. The changelog check reads types from `### Added`
   style subheadings. Added guidance for backfilling changelogs and cutting
