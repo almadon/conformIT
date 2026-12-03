@@ -39,6 +39,35 @@ The rule covers repositories you own. It does not cover someone else's
 repository, a fork kept to follow an upstream, or a reference to another
 project's branch, such as `uses: owner/action@master`: that name is theirs.
 
+### Protect it
+
+The default branch of a repository **blocks force pushes and blocks deletion**,
+from the day it is created. History other people have pulled cannot then be
+rewritten or removed by one mistaken command.
+
+Nothing else is required: **no pull request, approvals or status checks**. A
+project may add them. They are left off the standard so that a session the
+owner has explicitly allowed to merge on its own can do so. That permission
+still has to come from the owner each time; the absence of a rule on the host
+is not permission.
+
+On GitHub, a ruleset does it:
+
+```bash
+gh api -X POST repos/OWNER/REPO/rulesets --input - <<'JSON'
+{"name": "protect-default-branch", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}]}
+JSON
+```
+
+A private repository in an organization on the free plan cannot have this
+(GitHub offers it there only on paid plans). Forgejo has its own branch
+protection settings (VERIFY; not covered yet).
+
+The audit warns when a public GitHub repository's default branch lacks either
+rule. See decision #51.
+
 **Bringing an older repository into line** is a change with consumers, so look
 before renaming.
 

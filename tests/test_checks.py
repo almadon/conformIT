@@ -140,6 +140,46 @@ class Network(unittest.TestCase):
         self.assertEqual(net.failures, 3)
 
 
+class BranchRules(unittest.TestCase):
+    def run_with(self, answers):
+        import io
+        from contextlib import redirect_stdout
+        dc = load(DEPCHECK, "depcheck_br")
+        def fake(url, **kw):
+            for suffix, value in answers.items():
+                if url.endswith(suffix):
+                    return value
+            return None
+        dc.NET.json = fake
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dc.cmd_branchrules("o/r")
+        return out.getvalue()
+
+    PUBLIC = {"/repos/o/r": {"private": False, "default_branch": "main"}}
+
+    def test_both_rules_pass(self):
+        out = self.run_with({**self.PUBLIC, "/rules/branches/main": [{"type": "deletion"}, {"type": "non_fast_forward"}]})
+        self.assertTrue(out.startswith("PASS"))
+
+    def test_a_missing_rule_is_named(self):
+        out = self.run_with({**self.PUBLIC, "/rules/branches/main": [{"type": "deletion"}], "/branches/main": {"protected": True}})
+        self.assertIn("does not block force pushes", out)
+        self.assertNotIn("or deletion", out)
+
+    def test_classic_protection_is_not_called_a_pass(self):
+        out = self.run_with({**self.PUBLIC, "/rules/branches/main": [], "/branches/main": {"protected": True}})
+        self.assertIn("cannot read", out)
+        self.assertTrue(out.startswith("WARN"))
+
+    def test_private_or_unreadable_repos_say_nothing(self):
+        self.assertEqual(self.run_with({"/repos/o/r": {"private": True, "default_branch": "main"}}), "")
+        self.assertEqual(self.run_with({}), "")
+
+    def test_unreadable_rules_are_not_a_pass(self):
+        self.assertTrue(self.run_with(self.PUBLIC).startswith("WARN"))
+
+
 class Targets(unittest.TestCase):
     def test_a_labelled_path_is_reported_under_its_label(self):
         target = repo({"README.md": "# x\n"})

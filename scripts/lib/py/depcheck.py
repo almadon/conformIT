@@ -321,6 +321,35 @@ def cmd_zizmor_summary(sarif_path, repo):
     emit("WARN", f"zizmor: {len(found)} finding(s) in GitHub Actions configuration ({counts}), e.g. {sample([t for _, t in sorted(found)], 4)}")
 
 
+# --------------------------------------------------------------- branch rules
+
+NEEDED_RULES = {"deletion": "deletion", "non_fast_forward": "force pushes"}
+
+
+def cmd_branchrules(slug):
+    """Does the default branch of a public GitHub repo block force pushes and
+    deletion (decision #51)? Says nothing about a repo it cannot read, such as
+    a private one, since it cannot tell what is set there."""
+    info = NET.json(f"https://api.github.com/repos/{slug}", auth=True, allow_404=True)
+    if not isinstance(info, dict) or info.get("private") is not False:
+        return
+    branch = urllib.parse.quote(info.get("default_branch") or "main", safe="")
+    rules = NET.json(f"https://api.github.com/repos/{slug}/rules/branches/{branch}", auth=True, allow_404=True)
+    if not isinstance(rules, list):
+        emit("WARN", "could not read the default branch's rules, so whether it blocks force pushes and deletion is unknown")
+        return
+    have = {r.get("type") for r in rules if isinstance(r, dict)}
+    missing = [label for kind, label in NEEDED_RULES.items() if kind not in have]
+    if not missing:
+        emit("PASS", "default branch blocks force pushes and deletion")
+        return
+    detail = NET.json(f"https://api.github.com/repos/{slug}/branches/{branch}", auth=True, allow_404=True)
+    if isinstance(detail, dict) and detail.get("protected") and not have:
+        emit("WARN", "default branch has classic branch protection, whose settings the audit cannot read: confirm that it blocks force pushes and deletion, or add a ruleset")
+        return
+    emit("WARN", f"default branch does not block {' or '.join(missing)} (see commit-and-history.md, \"Protect it\")")
+
+
 # ------------------------------------------------------------------- licences
 #
 # Alerts, not verdicts: this reads declared licence names from deps.dev and
@@ -1283,6 +1312,7 @@ def main(argv):
         "osv-summary": (cmd_osv_summary, 2),
         "zizmor-summary": (cmd_zizmor_summary, 2),
         "licences": (cmd_licences, 1),
+        "branchrules": (cmd_branchrules, 1),
         "lockfiles": (cmd_lockfiles, 1),
         "outdated": (cmd_outdated, 1),
         "deprecated": (cmd_deprecated, 1),

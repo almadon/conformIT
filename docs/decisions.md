@@ -2522,3 +2522,35 @@ runs it inside conformIT); private repository auditing.
 **Cost:** one more path to keep working, and adopters stay on an old release
 until they merge. **What would justify revisiting:** pins going stale across
 adopters despite Dependabot.
+
+## 51. Default branches block force pushes and deletion, and nothing else is required
+
+The Projects Coordinator proposed blocking force pushes and deletion on default
+branches. The maintainer's reply, as relayed: requiring a pull request should
+have exceptions for a session given permission to merge on its own, "So,
+perhaps we leave this disabled. Please go ahead and apply the remainder of the
+rules as suggested."
+
+**Chosen.** `commit-and-history.md` requires every default branch to block
+force pushes and deletion, with the ruleset command for new repositories. Pull
+requests, approvals and status checks are **not** required. This settles one of
+the rows marked new in #42: "checks must pass before merging" is optional and
+off by default. Leaving these off does not give any session permission to
+merge; that still comes from the maintainer.
+
+The audit warns when a public GitHub repository's default branch lacks either
+rule. It reads the branch's active rules, which needs no special permission. A
+branch protected the older way has settings it cannot read, so it says so
+instead of passing it. It says nothing about private repositories.
+
+**Applied by the coordinator, not by this change:** a `protect-default-branch`
+ruleset on the maintainer's repositories. Checked read-only here on seven of
+them (both rules active); `almadon.dev` has classic protection that also
+requires pull requests and checks, left for the maintainer.
+
+**Limits.** Private repositories on free organization plans cannot have the
+rules. Forgejo is not covered. Bypass lists are not examined, so a rule with a
+broad bypass would still pass.
+
+**Cost:** nothing stops unreviewed or failing code reaching `main`. **What
+would justify revisiting:** a bad merge that checks would have stopped.

@@ -354,6 +354,25 @@ _conformit_default_branch() {
   fi
 }
 
+# owner/repo on GitHub for the repository being audited, or nothing. A label of
+# that shape names it; otherwise a github.com remote does.
+_conformit_github_slug() {
+  local repo="$1" label="$2" r url
+  if printf '%s' "$label" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9._-]+$'; then
+    printf '%s\n' "$label"
+    return 0
+  fi
+  for r in $(git -C "$repo" remote 2>/dev/null); do
+    url="$(git -C "$repo" remote get-url "$r" 2>/dev/null)"
+    case "$url" in
+      *github.com[:/]*)
+        printf '%s\n' "$url" | sed -E 's#^.*github\.com[:/]##; s#\.git$##; s#/$##'
+        return 0
+        ;;
+    esac
+  done
+}
+
 # file:line of the repo's own workflow branch filters and updater base
 # branches that still name `master`. Only those settings are read, so another
 # project's `uses: owner/action@master` is never matched.
@@ -614,6 +633,11 @@ conformit_audit_repo() {
       _conformit_note PASS "default branch is main"
     elif [ -n "$branch" ]; then
       _conformit_note WARN "default branch is \`$branch\`, the standard is \`main\` (read from the ${branch_info##* }'s branch records; a local copy can be out of date)"
+    fi
+    local slug
+    slug="$(_conformit_github_slug "$REPO" "$LABEL")"
+    if [ -n "$slug" ] && command -v python3 >/dev/null 2>&1; then
+      _conformit_dep_emit "$(python3 "$CONFORMIT_DEP_LIB_DIR/py/depcheck.py" branchrules "$slug")"
     fi
     old_refs="$(_conformit_scan_old_branch_refs "$REPO" | sed '/^$/d')"
     if [ -n "$old_refs" ]; then

@@ -43,7 +43,8 @@ meant to be loaded into context, not read end to end.
 
 ## Repository setup
 
-The default branch is `main`, from the first commit.
+The default branch is `main`, from the first commit, and it blocks force pushes
+and deletion.
 
 ## This project
 
