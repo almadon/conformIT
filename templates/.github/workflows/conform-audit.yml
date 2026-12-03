@@ -61,8 +61,9 @@ jobs:
       reporting_repo: [owner/reporting-repo-name]
       # report_certificate: ${{ vars.CONFORMIT_REPORT_CERT }}   # see below
     secrets:
-      # Name this whatever you like; it just has to match a real secret
-      # in this repo's own settings.
+      # Name this whatever you like, but the name after `secrets.` must match
+      # a secret this repository can read, letter for letter. A name that
+      # matches nothing passes an empty token and nothing is published.
       reporting_token: ${{ secrets.CONFORM_REPORTING_TOKEN }}
       # Optional, and only for a conformIT release newer than v4 (decisions #47
       # and #48; v4 does not know these inputs). Publish from a job that holds

@@ -250,6 +250,9 @@ CHANGE_TYPES = r"added|changed|fixed|security|deprecated|removed|reverted|docs|d
 TYPE_RE = re.compile(r"^\s*[\*_]{0,2}\[?(" + CHANGE_TYPES + r")(\s*\([^)]*\))?[\*_]{0,2}\]?\s*:", re.I)  # a label, as in "**Fixed**:", not a sentence that starts with a verb
 REF_RE = re.compile(r"(#\d+|\b[0-9a-f]{7,40}\b|https?://\S+/(?:commit|pull|issues|compare)/\S+|\bGH-\d+)")
 MIN_ENTRY_CHARS = 40
+# `### Fixed` above a list gives every entry under it that type (the Keep a
+# Changelog shape).
+SECTION_TYPE_RE = re.compile(r"^###\s+[\*_]{0,2}(added|changed|fixed|security|deprecated|removed|reverted|docs|documentation|features?|bug ?fixes|breaking( changes?)?)\b", re.I)
 
 
 def cmd_changelog(repo):
@@ -259,17 +262,22 @@ def cmd_changelog(repo):
         return  # a missing CHANGELOG.md is reported by the required-files check
     with open(os.path.join(repo, path), encoding="utf-8", errors="replace") as fh:
         text = fh.read()
-    entries, cur, started = [], None, False
+    entries, cur, started, typed_section, typed = [], None, False, False, set()
     for i, line in lines_outside_fences(text):
         if re.match(r"^##\s", line):
             started = True
-            cur = None
+            cur, typed_section = None, False
+            continue
+        if re.match(r"^###", line):
+            cur, typed_section = None, bool(SECTION_TYPE_RE.match(line))
             continue
         if not started:
             continue
         if re.match(r"^[-*]\s+\S", line):
             cur = [i, line]
             entries.append(cur)
+            if typed_section:
+                typed.add(i)
         elif cur and re.match(r"^\s+\S", line):
             cur[1] += " " + line.strip()
         elif not line.strip():
@@ -277,7 +285,7 @@ def cmd_changelog(repo):
     if not entries:
         emit("WARN", "CHANGELOG.md has no entries under a release heading")
         return
-    notype = [e for e in entries if not TYPE_RE.match(re.sub(r"^[-*]\s+", "", e[1]))]
+    notype = [e for e in entries if e[0] not in typed and not TYPE_RE.match(re.sub(r"^[-*]\s+", "", e[1]))]
     noref = [e for e in entries if not REF_RE.search(e[1])]
     short = [e for e in entries if len(re.sub(r"\s+", " ", REF_RE.sub("", re.sub(r"^[-*]\s+", "", e[1]))).strip()) < MIN_ENTRY_CHARS]
     problems = []

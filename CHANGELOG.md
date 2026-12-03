@@ -10,6 +10,11 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+- **Fixed**: An audit with a misnamed reporting secret ran green and published
+  nothing; it now warns loudly. The changelog check reads types from `### Added`
+  style subheadings. Added guidance for backfilling changelogs and cutting
+  releases, and `almadon/almadon.dev` to the audited repositories.
+  ([#28](https://github.com/almadon/conformIT/pull/28))
 - **Security**: The audit no longer needs the reporting token in the job that runs
   scanners. Reports are encrypted there and published by a separate job that runs
   no scanner, after the token shared a machine with downloaded tools. One command

@@ -12,3 +12,6 @@ registry/*.local.yaml
 
 # Python bytecode (scripts/lib/py/ is Python now)
 __pycache__/
+
+# macOS folder metadata
+.DS_Store

@@ -5,7 +5,12 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-01. Merged #22 to #26 and deleted the merged branches.
+**Last updated:** 2026-12-03. The three-job audit ran and published for the
+first time (#48). Found: flashDK publishes nothing because its secret name does
+not match (the maintainer's to fix), and the changelog check rejected
+subheading-style changelogs (#49). No project calls conformIT except flashDK.
+
+Earlier, 2026-12-01. Merged #22 to #26 and deleted the merged branches.
 In review: reports are published by a job that runs no scanner (#48). Until the
 maintainer runs `scripts/setup-report-encryption.sh`, the old single-job path
 runs with a warning. Not yet run on GitHub: the new three-job audit, a real

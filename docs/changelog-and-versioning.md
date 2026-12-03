@@ -26,6 +26,10 @@ three things:
 | **Reverted** | a change taken back, and why. Reverts stay in the record |
 | **Docs** | documentation and standards only |
 
+The type can be a label at the start of each entry (`**Fixed**:`) or a
+subheading above the list (`### Fixed`), which gives every entry under it that
+type.
+
 An entry, with a link:
 
 ```markdown
@@ -47,6 +51,43 @@ entry when the change merges, not when the release is cut.
 The audit warns when entries have no type, no reference, or are too short to
 give a reason. It reads the shape, not the quality, so a reviewer still reads
 the words. Template: [`templates/CHANGELOG.md`](../templates/CHANGELOG.md).
+
+## Backfilling an old project
+
+A project that adopts this late rebuilds its history from the record, and says
+so.
+
+- Work from merged pull requests, then commits. Every entry still has a type
+  and a pull request or commit reference.
+- **Do not invent reasons.** Where the record does not say why, write what
+  changed and "the reason was not recorded".
+- **Do not invent releases or dates.** Group by releases that really happened:
+  tags, published packages, store versions. Work that never shipped under a
+  version goes in one dated section.
+- Mark a rebuilt section, for example `## 0.3.0 (reconstructed from git
+  history)`, so nobody reads it as written at the time.
+- It is fine to start at a chosen point and say what the file begins with,
+  rather than reach back to the first commit.
+- Backfilling fixes the file. It does not rewrite history: no rewording old
+  commits, no new tags for versions that were never released.
+
+## Cutting a release
+
+Releases are optional where a project has no one who installs by version.
+Where there is:
+
+1. Release from `main`, with its checks passing.
+2. Move the `Unreleased` entries under the new version and date, and use that
+   text as the release notes.
+3. Make the tag match the version the package or manifest declares. Some hosts
+   require it (VERIFY for Home Assistant's HACS).
+4. **Never move or reuse a published tag.** Others pin it. A mistake gets the
+   next number.
+5. A security fix says so in the notes, with the affected and fixed versions.
+
+A project already publishing semantic versions keeps them unless there is a
+reason to change: switching to date versions can look like a jump to a registry
+or an updater.
 
 ## Versioning: a soft preference
 
