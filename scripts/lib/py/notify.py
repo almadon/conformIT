@@ -81,6 +81,8 @@ def send(event):
         cmd = [os.environ.get("APPRISE_BIN", "apprise"), "--config", path, "-g", msg["tag"], "-g", "all",
                "-t", msg["title"], "-b", msg["body"]]
         try:
+            # A list, no shell. The program is set only by the workflow (or a test).
+            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         except (OSError, subprocess.TimeoutExpired) as e:
             print(f"notification failed: could not run apprise ({type(e).__name__})", file=sys.stderr)

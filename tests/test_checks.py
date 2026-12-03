@@ -130,6 +130,16 @@ class OsvSummary(unittest.TestCase):
         self.assertFalse([l for l in helper(DEPCHECK, "osv-summary", path, d) if "URGENT" in l])
 
 
+class Network(unittest.TestCase):
+    def test_only_https_is_fetched(self):
+        dc = load(DEPCHECK, "depcheck_net")
+        net = dc.Net()
+        for url in ("file:///etc/hosts", "http://example.com/", "ftp://example.com/x"):
+            with self.subTest(url=url):
+                self.assertIsNone(net.get(url))
+        self.assertEqual(net.failures, 3)
+
+
 class Targets(unittest.TestCase):
     def test_a_labelled_path_is_reported_under_its_label(self):
         target = repo({"README.md": "# x\n"})

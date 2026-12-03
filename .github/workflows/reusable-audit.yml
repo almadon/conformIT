@@ -136,6 +136,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
+          persist-credentials: false
 
       - name: Check out the calling repository
         # Self-audit: the caller's own read-only token fetches it, so private
