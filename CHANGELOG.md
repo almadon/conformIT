@@ -9,6 +9,12 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+- **Added**: Default branches must block force pushes and deletion, so history
+  others have pulled cannot be rewritten or removed by one command. Pull
+  requests, approvals and checks stay optional, by the maintainer's choice. The
+  audit warns when a public GitHub repository lacks either block.
+  ([#30](https://github.com/almadon/conformIT/pull/30))
+
 ## [2026.12.1] - 2026-12-03
 
 The first dated release, and the first since `v4`. conformIT now checks much

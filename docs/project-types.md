@@ -122,7 +122,8 @@ the trait below does. Items marked **new** do not exist in the standards today.
 |---|---|---|---|---|---|---|
 | Start on `main` | R | R | R | R | upstream's | - |
 | Tests run on every pull request (**new**) | R | R | R | D | upstream's | - |
-| Checks must pass before merging to `main` (**new**) | R | R | R | D | D | - |
+| `main` blocks force pushes and deletion | R | R | R | R | upstream's | - |
+| Checks must pass before merging to `main` (optional, off by default, decision #51) | - | - | - | - | - | - |
 | Daily secret scan | R | R | R | D | R if run | - |
 | Daily dependency scan | R | R | R | **R if it has dependencies**, else - | R if run | - |
 | Lockfile for what you run | R | R | R | R | D | - |
@@ -195,7 +196,7 @@ are not maintaining, which is a risk to record with an owner.
 ## Open questions for the maintainer
 
 1. The **new** rows are explained in the next piece of work (tests on pull
-   requests, checks before merging, tried restores, short-lived publishing
+   requests, tried restores, short-lived publishing
    credentials, a way to report vulnerabilities) and wait for a decision.
 2. How often a restore must be tried. Every 90 days is suggested, as
    judgement.
