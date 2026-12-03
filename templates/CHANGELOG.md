@@ -13,6 +13,10 @@ Versions: [state your scheme here, for example "date versions, YEAR.MONTH.NUMBER
 
 ## Unreleased
 
+<!-- If anything breaks, or will soon, or broke in the last few releases, this
+section comes FIRST. Delete it when there is nothing to carry.
+See docs/changelog-and-versioning.md, "Breaking changes". -->
+
 - **Added**: [What is new, and why it is wanted.]
   ([#1](https://github.com/OWNER/REPO/pull/1), `abc1234`)
 - **Fixed**: [What was wrong, who it affected, and what changed.]

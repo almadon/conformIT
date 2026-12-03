@@ -199,6 +199,20 @@ class Changelog(unittest.TestCase):
     def test_good_entry_passes(self):
         self.assertTrue(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": self.GOOD}))[0].startswith("PASS"))
 
+    BREAK = "- **Changed (breaking)**: The old option is removed, so set the new one before you upgrade. (#9)\n"
+    PLAIN = "- **Fixed**: A long enough line about what was fixed and why it mattered. (#8)\n"
+
+    def run_log(self, body):
+        return " ".join(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": "# C\n\n## 2026.1.2\n\n" + body})))
+
+    def test_breaking_section_first_passes(self):
+        self.assertTrue(self.run_log("### Breaking changes\n\n" + self.BREAK + "\n### Changes\n\n" + self.PLAIN).startswith("PASS"))
+
+    def test_a_buried_breaking_change_is_flagged(self):
+        for body in (self.PLAIN + self.BREAK, "### Changes\n\n" + self.PLAIN + "\n### Breaking changes\n\n" + self.BREAK):
+            with self.subTest(body=body[:20]):
+                self.assertIn("do not open with", self.run_log(body))
+
     def test_a_subheading_gives_the_type(self):
         text = "# C\n\n## 1.2.0\n\n### Added\n- Support for a second device, because the first one is discontinued. (#14)\n\n### Bug Fixes\n- The entity no longer disappears after a restart and break automations. (#15)\n"
         self.assertTrue(helper(DOCSCHECK, "changelog", repo({"CHANGELOG.md": text}))[0].startswith("PASS"))

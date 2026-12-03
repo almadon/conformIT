@@ -18,7 +18,7 @@ three things:
 | Type | For |
 |---|---|
 | **Added** | something new |
-| **Changed** | existing behaviour that now differs. Mark a break as **Changed (breaking)** and say what a user must do |
+| **Changed** | existing behaviour that now differs. Mark a break as **Changed (breaking)**; see [Breaking changes](#breaking-changes) |
 | **Fixed** | a bug |
 | **Security** | a vulnerability fix, or a hardening. See below |
 | **Deprecated** | still works, will go |
@@ -56,10 +56,52 @@ the words. Template: [`templates/CHANGELOG.md`](../templates/CHANGELOG.md).
 then add its number. Do not cite a branch commit that a squash or rebase merge
 will replace.
 
+## Breaking changes
+
+A change is breaking when someone who upgrades without reading has something
+stop working, or behave differently in a way they would not expect: a removed or
+renamed option, a changed default, a new check that fails a run, a data
+migration that cannot be undone.
+
+**Put it first.** A release with a breaking change opens its notes with a
+`### Breaking changes` section, above the summary and everything else. Each item
+says what changes, who is affected, and what to do.
+
+**Say it before, and keep saying it after.** Readers often skip releases.
+
+| When | What the section carries |
+|---|---|
+| **2 to 3 releases before** | "Coming": what will break, in which release or when, and how to prepare |
+| **The release itself** | "In this release": what broke and what to do |
+| **About 5 releases after** | "Since `<version>`": the same notice, shortened, with a link to the full one |
+
+```markdown
+### Breaking changes
+
+**Coming in 2026.12.9**
+
+- **Changed (breaking)**: The `legacy_mode` option will be removed. Set
+  `mode: standard` before upgrading. ([#41](https://github.com/OWNER/REPO/pull/41))
+
+**Since 2026.12.1**
+
+- **Changed (breaking)**: With no `targets`, the audit now checks the calling
+  repository. List targets to keep the old behaviour.
+  ([#29](https://github.com/OWNER/REPO/pull/29))
+```
+
+The numbers are a guide, not a stopwatch. Where releases are rare, give a
+stated period of time as well. A security fix that has to break something does
+not wait for advance notice: ship it, and carry the notice afterwards.
+
+The audit warns when a release has an entry marked breaking but its notes do not
+open with this section. It cannot tell whether a change that is not marked is
+breaking, or whether notice was given early enough.
+
 ## Write for a person
 
 Verbose and readable, both. Say what changed and why in whole sentences, as you
-would to a colleague who was away. Release notes open with a short plain summary
+would to a colleague who was away. After any breaking changes, release notes open with a short plain summary
 and a section headed **What you need to do**, saying so even when the answer is
 "nothing", before the full list.
 
