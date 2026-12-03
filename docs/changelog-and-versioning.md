@@ -52,6 +52,10 @@ The audit warns when entries have no type, no reference, or are too short to
 give a reason. It reads the shape, not the quality, so a reviewer still reads
 the words. Template: [`templates/CHANGELOG.md`](../templates/CHANGELOG.md).
 
+**Citing a change before its pull request exists:** open the pull request,
+then add its number. Do not cite a branch commit that a squash or rebase merge
+will replace.
+
 ## Write for a person
 
 Verbose and readable, both. Say what changed and why in whole sentences, as you
@@ -77,6 +81,16 @@ so.
   rather than reach back to the first commit.
 - Backfilling fixes the file. It does not rewrite history: no rewording old
   commits, no new tags for versions that were never released.
+
+Three cases come up often:
+
+- **A version in a manifest or file that was never released.** Do not invent a
+  release for it. Put its changes under the first release that included them,
+  and say so.
+- **A fork.** History and tags inherited from upstream are upstream's. Do not
+  republish them as your own releases.
+- **Release notes already published.** Leave them unless they are wrong. Mark
+  any correction as a correction.
 
 ## Cutting a release
 

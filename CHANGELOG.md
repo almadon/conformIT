@@ -9,6 +9,11 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+- **Docs**: Settled four backfill questions the first trial raised: when to cite
+  a pull request, versions that were never released, history inherited by forks,
+  and correcting published release notes, so projects do not each guess.
+  ([#31](https://github.com/almadon/conformIT/pull/31))
+
 - **Added**: Default branches must block force pushes and deletion, so history
   others have pulled cannot be rewritten or removed by one command. Pull
   requests, approvals and checks stay optional, by the maintainer's choice. The
