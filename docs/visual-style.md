@@ -87,6 +87,33 @@ Mermaid is fine for a quick sequence or flow inside `docs/`, where GitHub
 renders it. It is not the README graphic: it follows the viewer's theme
 rather than this palette, and it cannot do the layered look.
 
+## A README that looks good
+
+The README is the front door. It should be easy to take in at a glance and
+pleasant to read. These are defaults, not gates.
+
+- **A header block:** logo or picture, name, one line saying what it is, and the
+  picture or short recording that shows it working. Centred is fine.
+- **A way to jump around** once the page is long: one line of links, or a short
+  list, under the header.
+- **Sections in the [standard order](documentation-standard.md)**, with short
+  headings a reader can scan. A few emoji in headings are fine if they suit the
+  project.
+- **Show, then explain:** a command or screenshot, then a sentence or two.
+- **Imagery that earns its place:** real screenshots, recordings and diagrams of
+  this project, not decoration.
+- **Badges are optional**, and worth adding once there are releases, users or
+  contributors for them to say something about. Link each one to what it
+  reports.
+- **Keep it readable by everyone:** real Markdown headings (not coloured text or
+  math tricks), alt text that describes the picture, and an image that works on
+  light and dark backgrounds.
+
+[XORbit01/retro](https://github.com/XORbit01/retro) is an example the maintainer
+likes: a centred animation, tagline and badges, a map of the page, and sections
+that are mostly one command and one line. Borrow the shape. Do not borrow its
+coloured math subheadings, which are not headings to a screen reader or a link.
+
 ## Tables and callouts
 
 Use a table when a thing has several attributes (options, hosts, files),
@@ -101,6 +128,32 @@ Write like a person explaining it to a colleague: see
 fragments standing in for sentences, no list where a sentence would do.
 
 ## Interfaces
+
+### Not the default look
+
+An interface should look like **this project**, not like a template a model
+reaches for first. Be creative. Each project with a screen has a **brand
+identity kit** (logo, palette, type, shapes and tone of voice; its own or its
+organization's), says where it lives, and applies it.
+
+Signs an interface has not had a decision made about it:
+
+- a purple-to-blue gradient, glowing or frosted-glass cards, and sparkle icons;
+- a centred hero line, two buttons, then three identical feature cards;
+- every box rounded and shadowed the same way, spaced the same way;
+- emoji used as icons;
+- a component library left on its default theme and typeface;
+- dark mode that is only the same screen inverted.
+
+Any one of these can be the right choice. Using it because it was the first
+thing offered is not. Frameworks and component libraries are fine once they are
+dressed in the project's own identity.
+
+This is judgement for a reviewer, not something the audit checks, and the list
+is an observation, not research. It never overrides the usability and
+accessibility floor in [accessibility.md](accessibility.md).
+
+### A worked example
 
 A project with its own UI is held to the options and floor in
 [accessibility.md](accessibility.md), and to the same instincts: clear
