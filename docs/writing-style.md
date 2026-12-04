@@ -1,12 +1,18 @@
 # Writing style
 
-Documentation is written like a technical person wrote it, not like an AI
-chat response got pasted into a markdown file. This matters for its own
-sake, and it matters more here specifically because
-[documentation-standard.md](documentation-standard.md) requires disclosing
-LLM involvement. A reader who's told the project used AI assistance and then
-reads prose full of AI writing tics will trust the disclosure less, not
-more, because the writing itself will look unreviewed.
+Documentation reads as **friendly, plain prose**: something a person is glad to
+read. It does not have to pass as hand-written. Projects say openly when a model
+wrote or helped write them
+([documentation-standard.md](documentation-standard.md)), so the aim is not
+disguise. The aim is that the reader understands it the first time.
+
+What gets in the way is the shape machine drafts fall into when nobody edits
+them: stacks of bullets where an explanation belongs, bold fragments standing in
+for sentences, headings over two lines of text, and filler that sounds confident
+and says little. The rules below are about those.
+
+Like other design preferences these are a default to work towards, not a gate.
+The one mechanical check is the em dash.
 
 ## No em dashes
 

@@ -40,6 +40,19 @@ docs/visual-style.md for the graphic and the diagram.
   <img src="docs/images/overview.svg" alt="[One sentence describing the picture, for someone who cannot see it.]" width="860">
 </p>
 
+<!-- Badges: add when they have something to say (releases, build, licence),
+     each linked to what it reports.
+<p align="center">
+  <a href="https://github.com/OWNER/REPO/releases"><img src="https://img.shields.io/github/v/release/OWNER/REPO" alt="Latest release"></a>
+</p>
+-->
+
+<p align="center">
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
 ## What it does
 
 [A short paragraph: what it takes as input, what it produces, what it's for,

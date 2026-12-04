@@ -22,6 +22,10 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ### Changes
 
+- **Docs**: Added loosely held design practice: friendly prose that need not pass
+  as human, interfaces that wear their project's own brand instead of a generic
+  look, and READMEs that are good to look at and easy to scan. Nothing new fails
+  an audit. ([#33](https://github.com/almadon/conformIT/pull/33))
 - **Added**: Breaking changes must open the release notes, with notice a few
   releases before and about five after, because readers skip releases. The audit
   warns when a marked break is buried.

@@ -2574,3 +2574,30 @@ published release notes are left as they are (#31).
 notice came early enough. **Cost:** repeated notices lengthen release notes.
 **What would justify revisiting:** readers skipping the section because it is
 always there.
+
+## 53. Good design practice, loosely held: prose, identity and a good-looking README
+
+The maintainer asked for good design practice across projects, loosely
+enforced: documentation as human-friendly prose, which need not pretend a person
+wrote it because LLM use is disclosed; interfaces that do not resemble generic
+AI theming and that apply the project's brand identity kit; and READMEs that
+look good and are easy to digest, with imagery, sensible organization, good
+headers, and badges if and when a project gains traction.
+`XORbit01/retro` was given as a good-looking example.
+
+**Chosen.** `writing-style.md` now states the aim as friendly prose, replacing
+"written like a technical person wrote it". `visual-style.md` gains a README
+section and a "Not the default look" section with a brand identity kit for any
+project with a screen. The README template gets an optional badge row and a line
+of jump links. All soft: no new audit check. Colours and themes stay free
+(#30), and the accessibility floor is unchanged.
+
+**Interpretation to confirm.** The request's first point read "documentation
+that read like an LLM wrote them. Like prose." It is taken to mean prose that
+sounds human friendly without having to pass as human.
+
+**Not done:** no brand kit was inspected, and conformIT's own README is not yet
+restyled. The list of generic interface habits is an observation, not research.
+
+**Cost:** reviewers judge taste, which people disagree about. **What would
+justify revisiting:** projects all converging on a new sameness.
