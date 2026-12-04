@@ -1,10 +1,12 @@
 # Writing style
 
 Documentation reads as **friendly, plain prose**: something a person is glad to
-read. It does not have to pass as hand-written. Projects say openly when a model
-wrote or helped write them
-([documentation-standard.md](documentation-standard.md)), so the aim is not
-disguise. The aim is that the reader understands it the first time.
+read. Ideally it **does not sound like an LLM wrote it**, wherever that is
+possible and appropriate. This is about quality, not disguise: projects still
+say openly when a model wrote or helped write them
+([documentation-standard.md](documentation-standard.md)). Disclosing it does not
+excuse writing that reads as nobody edited it. Where a plain format is right (a
+reference table, a changelog entry, a command list), use it.
 
 What gets in the way is the shape machine drafts fall into when nobody edits
 them: stacks of bullets where an explanation belongs, bold fragments standing in

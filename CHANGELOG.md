@@ -22,6 +22,10 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ### Changes
 
+- **Docs**: Corrected the writing goal: documentation should ideally not sound
+  like an LLM wrote it, where that is possible and appropriate. LLM use is still
+  disclosed; this is about quality.
+  ([#34](https://github.com/almadon/conformIT/pull/34))
 - **Docs**: Added loosely held design practice: friendly prose that need not pass
   as human, interfaces that wear their project's own brand instead of a generic
   look, and READMEs that are good to look at and easy to scan. Nothing new fails

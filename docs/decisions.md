@@ -2601,3 +2601,16 @@ restyled. The list of generic interface habits is an observation, not research.
 
 **Cost:** reviewers judge taste, which people disagree about. **What would
 justify revisiting:** projects all converging on a new sameness.
+
+## 54. Correction to #53: writing should ideally not sound like an LLM
+
+#53 read the maintainer's request as friendly prose that need not pass as
+human, and flagged that reading to be confirmed. The maintainer's answer: "It is
+ideal to not have writing sound like an LLM when possible/appropriate."
+
+**Chosen.** `writing-style.md` now says so. LLM use is still disclosed; this is
+about the quality of the writing. It remains a goal rather than a gate, with the
+em dash as the only mechanical check, and plain formats stay where they suit.
+
+**Cost:** "sounds like an LLM" is a judgement. **What would justify
+revisiting:** reviews turning into arguments about taste.
