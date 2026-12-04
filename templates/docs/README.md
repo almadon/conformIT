@@ -1,5 +1,7 @@
 <!--
-conformIT README scaffold.
+conformIT README scaffold: framework A, Showcase (apps and tools you can see).
+The others: README-field-guide.md and README-reference-card.md; see
+docs/readme-frameworks.md.
 
 Copy this into a project's root as README.md and fill in every bracketed
 placeholder. Delete this comment block once you're done; it's instructions
@@ -22,22 +24,25 @@ docs/visual-style.md for the graphic and the diagram.
 
 **[One sentence, in bold: what it is and what it does.]**
 
-> **Status: in testing.** [Or: Stable. Or: Deprecated, see [replacement].
-> One line on what that means for this project, if the default meaning in
-> documentation-standard.md is not enough.]
+> [!IMPORTANT]
+> **Status: in testing.** [Or: Stable. One line on what that means here.]
 > This project comes with no warranty or guarantee of fitness for any
 > purpose. Use it at your own risk.
->
+
+> [!NOTE]
 > **LLM use.** [State plainly whether an LLM was used to build or maintain
-> this project, and roughly how. Example: "Built and maintained with
-> substantial AI assistance ([tool]). Design decisions and reviews are by a
-> human; generated code is reviewed before it is merged." If none was used,
-> say that instead of leaving the line out.]
+> this project, and roughly how. Example: "Built with substantial AI
+> assistance ([tool]); reviewed by a person." If none was used, say that
+> instead of leaving the box out.]
+
+<p align="center">
+  <img src="docs/images/banner.svg" alt="[Project name] logo and name" width="820">
+</p>
 
 <!-- Shown outside GitHub (HACS, a package index)? Use an absolute
      https://raw.githubusercontent.com/OWNER/REPO/main/... URL here. -->
 <p align="center">
-  <img src="docs/images/overview.svg" alt="[One sentence describing the picture, for someone who cannot see it.]" width="860">
+  <img src="docs/images/screenshot.png" alt="[A recording or screenshot of it working, described in one sentence.]" width="860">
 </p>
 
 <!-- Badges: add when they have something to say (releases, build, licence),

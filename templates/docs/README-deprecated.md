@@ -12,6 +12,7 @@ Reasoning: docs/documentation-standard.md, "Deprecated or moved repositories".
 
 # [Project name]
 
+> [!CAUTION]
 > **Status: Deprecated.** [This project has moved to [new name](URL).]
 > [One line on where it went and why, in plain words. Example: "Its three
 > parts now live in one repository, which is easier to keep in step."]

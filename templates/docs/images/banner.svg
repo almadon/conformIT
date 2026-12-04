@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 200" role="img" aria-labelledby="t">
+<title id="t">[Project name] logo and name</title>
+<!-- Make it yours: change the fill on the rectangle (keep white text readable on
+     it, 4.5:1 or better), replace the mark with your logo, and edit the name. -->
+<rect width="820" height="200" rx="10" fill="#a3245c"/>
+<g transform="translate(220 66)" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+<circle cx="34" cy="34" r="31"/>
+<path d="M20 34h28M34 20v28"/>
+</g>
+<text x="306" y="115" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="48" font-weight="700">[project name]</text>
+</svg>

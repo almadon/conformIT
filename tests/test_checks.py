@@ -180,6 +180,20 @@ class BranchRules(unittest.TestCase):
         self.assertTrue(self.run_with(self.PUBLIC).startswith("WARN"))
 
 
+class ReadmeTemplates(unittest.TestCase):
+    def test_each_framework_keeps_the_standard_order_and_both_boxes(self):
+        for name in ("README.md", "README-field-guide.md", "README-reference-card.md"):
+            with self.subTest(template=name):
+                with open(os.path.join(ROOT, "templates", "docs", name)) as fh:
+                    text = fh.read()
+                self.assertIn("> [!IMPORTANT]\n> **Status", text)
+                self.assertIn("> [!NOTE]\n> **LLM use.", text)
+                out = " ".join(helper(DOCSCHECK, "readme", repo({"README.md": text})))
+                self.assertNotIn("no section for", out)
+                self.assertNotIn("out of the standard order", out)
+                self.assertNotIn("no logo, screenshot or diagram", out)
+
+
 class Targets(unittest.TestCase):
     def test_a_labelled_path_is_reported_under_its_label(self):
         target = repo({"README.md": "# x\n"})

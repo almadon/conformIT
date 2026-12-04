@@ -117,8 +117,9 @@ coloured math subheadings, which are not headings to a screen reader or a link.
 ## Tables and callouts
 
 Use a table when a thing has several attributes (options, hosts, files),
-not as a way to make a list look serious. Put the status, warranty and LLM
-statement in a blockquote under the title, as the template does. Use bold
+not as a way to make a list look serious. Put status and LLM use in
+two separate admonitions under the title, as in
+[readme-frameworks.md](readme-frameworks.md). Use bold
 for the one phrase a skimmer needs, sparingly.
 
 ## Prose

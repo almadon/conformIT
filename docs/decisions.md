@@ -2614,3 +2614,27 @@ em dash as the only mechanical check, and plain formats stay where they suit.
 
 **Cost:** "sounds like an LLM" is a judgement. **What would justify
 revisiting:** reviews turning into arguments about taste.
+
+## 55. Proposed: three README frameworks, and separate status and LLM boxes
+
+**Proposed** in this pull request. The maintainer asked for a few uniform README
+frameworks whose logos, colours and styles can be altered to taste, was shown
+mock-ups, approved them, asked for the project status and the LLM disclosure to
+be in distinct admonitions so they stand out, and asked for a proposal.
+
+**Chosen.** Showcase, Field Guide and Reference Card, as templates sharing the
+standard section order, with a recolourable banner and logo, and a guide
+(`readme-frameworks.md`). Status and warranty go in `[!IMPORTANT]`
+(`[!CAUTION]` when deprecated) and LLM use in `[!NOTE]`. That replaces #28's
+single blockquote.
+
+**Notes.** Reference Card opens with a small logo and a code block, not a large
+picture; the logo satisfies the audit's graphic check. GitHub controls README
+fonts and text colour, so brand lives in images and badges. Admonitions are a
+GitHub feature; how other hosts show them is VERIFY.
+
+**Not done:** conformIT's own README is not moved to a framework, and existing
+project READMEs with one blockquote are not wrong until they are next edited.
+
+**Cost:** three templates to keep in step. **What would justify revisiting:**
+projects fitting none of the three.
