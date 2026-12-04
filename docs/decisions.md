@@ -2554,3 +2554,23 @@ broad bypass would still pass.
 
 **Cost:** nothing stops unreviewed or failing code reaching `main`. **What
 would justify revisiting:** a bad merge that checks would have stopped.
+
+## 52. Breaking changes go first, with notice before and after
+
+The maintainer added the rule: a breaking change is noted conspicuously at the
+top of the release notes, ideally also in about 2 to 3 releases before the one
+it lands in and about 5 releases after.
+
+**Chosen.** `changelog-and-versioning.md` defines what counts as breaking,
+requires a `### Breaking changes` section first in the notes, and gives the
+before and after notices as the ideal, not a count the audit enforces. Added
+here: where releases are rare, also state a period of time; a security fix that
+must break something ships without waiting and carries the notice afterwards.
+The audit warns when a release marks something breaking and does not open with
+the section. conformIT's changelog carries the notice for 2026.12.1, whose
+published release notes are left as they are (#31).
+
+**Limits.** The check relies on the break being marked, and cannot judge whether
+notice came early enough. **Cost:** repeated notices lengthen release notes.
+**What would justify revisiting:** readers skipping the section because it is
+always there.

@@ -255,6 +255,28 @@ MIN_ENTRY_CHARS = 40
 SECTION_TYPE_RE = re.compile(r"^###\s+[\*_]{0,2}(added|changed|fixed|security|deprecated|removed|reverted|docs|documentation|features?|bug ?fixes|breaking( changes?)?)\b", re.I)
 
 
+BREAKING_MARK_RE = re.compile(r"\(breaking\)|\bBREAKING\b")
+BREAKING_HEAD_RE = re.compile(r"^###\s+[\*_]{0,2}(\u26a0\ufe0f?\s*)?breaking\b", re.I)
+
+
+def _breaking_not_first(text):
+    """Release headings (line numbers) that mark something breaking but do not
+    open with a `### Breaking changes` section."""
+    sections, cur = [], None
+    for i, line in lines_outside_fences(text):
+        if re.match(r"^##\s", line):
+            cur = {"line": i, "first": None, "marked": False}
+            sections.append(cur)
+        elif cur is not None:
+            if re.match(r"^###\s", line) and cur["first"] is None:
+                cur["first"] = bool(BREAKING_HEAD_RE.match(line))
+            if re.match(r"^[-*]\s", line) and cur["first"] is None:
+                cur["first"] = False  # entries appear before any subsection
+            if BREAKING_MARK_RE.search(line):
+                cur["marked"] = True
+    return [c["line"] for c in sections if c["marked"] and not c["first"]]
+
+
 def cmd_changelog(repo):
     files = tracked(repo)
     path = next((f for f in files if f.lower() == "changelog.md"), None)
@@ -285,6 +307,7 @@ def cmd_changelog(repo):
     if not entries:
         emit("WARN", "CHANGELOG.md has no entries under a release heading")
         return
+    buried = _breaking_not_first(text)
     notype = [e for e in entries if e[0] not in typed and not TYPE_RE.match(re.sub(r"^[-*]\s+", "", e[1]))]
     noref = [e for e in entries if not REF_RE.search(e[1])]
     short = [e for e in entries if len(re.sub(r"\s+", " ", REF_RE.sub("", re.sub(r"^[-*]\s+", "", e[1]))).strip()) < MIN_ENTRY_CHARS]
@@ -292,6 +315,8 @@ def cmd_changelog(repo):
     for what, bad in (("no type of change", notype), ("no commit or pull request reference", noref), (f"under {MIN_ENTRY_CHARS} characters, too short to give a reason", short)):
         if bad:
             problems.append(f"{len(bad)} of {len(entries)} CHANGELOG.md entries have {what}, e.g. {path}:{bad[0][0]}")
+    if buried:
+        problems.append(f"{len(buried)} release(s) mark a breaking change but do not open with a \"### Breaking changes\" section, e.g. {path}:{buried[0]}")
     for p_ in problems:
         emit("WARN", p_)
     if not problems:

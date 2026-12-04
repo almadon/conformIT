@@ -9,6 +9,24 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ## Unreleased
 
+### Breaking changes
+
+**Since 2026.12.1** (carried for about five releases)
+
+- **Changed (breaking)**: With no `targets`, the reusable audit now audits the
+  repository that calls it, not conformIT's own list. List `targets` if you
+  relied on the old behaviour. ([#29](https://github.com/almadon/conformIT/pull/29))
+- **Changed (breaking)**: A match against known malware is now critical and
+  fails the run. Act on the finding; there is no switch to ignore it.
+  ([#18](https://github.com/almadon/conformIT/pull/18))
+
+### Changes
+
+- **Added**: Breaking changes must open the release notes, with notice a few
+  releases before and about five after, because readers skip releases. The audit
+  warns when a marked break is buried.
+  ([#32](https://github.com/almadon/conformIT/pull/32))
+
 - **Docs**: Settled four backfill questions the first trial raised: when to cite
   a pull request, versions that were never released, history inherited by forks,
   and correcting published release notes, so projects do not each guess.
