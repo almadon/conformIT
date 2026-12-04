@@ -22,6 +22,10 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
 ### Changes
 
+- **Added**: Three README frameworks (Showcase, Field Guide, Reference Card) with
+  templates, a recolourable banner and logo, and a guide. Project status and LLM
+  use now each have their own admonition so neither is missed, replacing the
+  single combined block. ([#35](https://github.com/almadon/conformIT/pull/35))
 - **Docs**: Corrected the writing goal: documentation should ideally not sound
   like an LLM wrote it, where that is possible and appropriate. LLM use is still
   disclosed; this is about quality.

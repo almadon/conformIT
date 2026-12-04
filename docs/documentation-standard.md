@@ -150,11 +150,11 @@ maintainer, because without one nobody may legally reuse it. Consigliere's
 fleet template was found without a `LICENSE` for this reason; picking one is
 the maintainer's decision and is not made here.
 
-**Status, warranty and LLM use go in one blockquote** directly under the
-title, as in the template. Earlier guidance and the first template put them
-in separate paragraphs; the Consigliere and Novak READMEs had already
-settled on a single blockquote, which reads better, so that is the
-standard.
+**Status and LLM use each get their own admonition** under the title: status
+and the warranty line in `> [!IMPORTANT]` (`> [!CAUTION]` when deprecated), LLM
+use in `> [!NOTE]`, so both stand out. This replaces the single blockquote of
+decision #28. The three shapes a README can take are in
+[readme-frameworks.md](readme-frameworks.md).
 
 A template for this whole structure, including the disclosures below,
 lives at [`templates/docs/README.md`](../templates/docs/README.md); copy
