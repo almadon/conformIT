@@ -1,27 +1,42 @@
 # conformIT
 
+<p align="center">
+  <img src="docs/images/banner.svg" alt="conformIT: a ticked box beside the name" width="820">
+</p>
+
+**One baseline for every repository, and an audit that checks it.**
+
+> [!IMPORTANT]
+> **Status: in testing.** A daily audit covers a dozen repositories; nothing is
+> enforced by installed tooling yet. See [STATE.md](docs/STATE.md).
+>
+> **No warranty, and no authority.** conformIT comes with no warranty or
+> guarantee of any kind: not of fitness for any purpose, of stability, or
+> against loss of data. Use it at your own risk. It is **not a legal authority
+> and not a cybersecurity expert**. Its checks are automated and heuristic, so a
+> finding is a prompt to look closer, not legal or security advice, and a clean
+> result is not a guarantee. Decide anything that matters with a qualified
+> person.
+
+> [!NOTE]
+> **LLM use.** Built and maintained with substantial AI assistance (Claude
+> Code). The standards were drafted by a model from a survey of nine existing
+> repos, then reviewed, corrected and directed by the maintainer. Commits
+> disclose AI authorship in their trailers; see
+> [commit-and-history.md](docs/commit-and-history.md).
+
+<p align="center">
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#recurring-audit">Recurring audit</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://github.com/almadon/conformIT/releases">Releases</a>
+</p>
+
+## What it does
+
 Uniform engineering standards for AI-assisted software work: the rules that
-should hold across every repo, regardless of language, stack, or whether a
+should hold across every repo, whatever the language or stack, and whether a
 human or a model wrote the line.
-
-**Status: in testing.** Checked against six real repositories via the
-recurring audit below; not yet enforced anywhere through installed
-tooling. See [STATE.md](docs/STATE.md).
-
-**No warranty, and no authority.** conformIT comes with no warranty or
-guarantee of any kind: not of fitness for any purpose, of stability, or
-against loss of data. Use it at your own risk. It is **not a legal authority
-and not a cybersecurity expert**. Its checks are automated and heuristic, so a
-finding, whether about a licence, a vulnerability or a secret, is a prompt to
-look closer and not legal or security advice, and a clean result is not a
-guarantee. Decide anything that matters with a qualified person.
-
-**LLM use:** this project is built and maintained with substantial AI
-assistance (Claude Code). The standards were drafted by a model from a
-survey of nine existing repos, then reviewed, corrected, and directed by the
-maintainer across multiple sessions. Individual commits disclose AI
-authorship in their trailers; see
-[commit-and-history.md](docs/commit-and-history.md).
 
 Two halves, and both are required:
 
@@ -49,27 +64,7 @@ disabled. That's why neither half ships alone.
 - You want an AI agent working in your repos to have a written standard
   to work from, instead of re-inferring your conventions every session.
 
-## The standards
-
-| | |
-|---|---|
-| [Rules of Engagement](docs/rules-of-engagement.md) | How an AI agent is expected to work in these repos: scope, verification, honesty about what was and wasn't checked |
-| [Design principles](docs/design-principles.md) | Structural defaults: services over apps, declare/apply/drift, replaceability |
-| [Security posture](docs/security-posture.md) | Capabilities not credentials, least privilege, untrusted retrieved content, exposure decisions |
-| [Licensing & provenance](docs/licensing-and-provenance.md) | Dependency hygiene, licence verification, attribution, and clean-room procedure |
-| [Documentation standard](docs/documentation-standard.md) | Which files every project has, what belongs in each, and the honesty conventions |
-| [Writing style](docs/writing-style.md) | No em dashes, no AI-sounding prose, and why that matters here specifically |
-| [Commit & history](docs/commit-and-history.md) | Conventional Commits, hook-enforced, and what the body is actually for |
-| [Credits](docs/credits.md) | conformIT's own adopted dependencies, pinned and checksum-verified |
-
-## conformIT's own record
-
-| | |
-|---|---|
-| [Decisions](docs/decisions.md) | Every standard that was contested, with the alternative and the cost |
-| [State](docs/STATE.md) | What is real right now, and what is still a claim |
-
-## Adopting it
+## Getting started
 
 ```bash
 scripts/conform.sh audit <path>          # a local checkout
@@ -217,6 +212,41 @@ and run the audit on your own machine with your own credentials:
 `scripts/conform.sh audit --all --targets-file registry/targets.local.yaml`.
 A target can be `owner/repo`, `host.example/owner/repo`, a full clone URL,
 or a path to a local checkout.
+
+## Documentation
+
+Everything is listed in [docs/README.md](docs/README.md).
+
+### The standards
+
+| | |
+|---|---|
+| [Rules of Engagement](docs/rules-of-engagement.md) | How an AI agent is expected to work in these repos: scope, verification, honesty about what was and wasn't checked |
+| [Design principles](docs/design-principles.md) | Structural defaults: services over apps, declare/apply/drift, replaceability |
+| [Security posture](docs/security-posture.md) | Capabilities not credentials, least privilege, untrusted retrieved content, exposure decisions |
+| [Licensing & provenance](docs/licensing-and-provenance.md) | Dependency hygiene, licence verification, attribution, and clean-room procedure |
+| [Documentation standard](docs/documentation-standard.md) | Which files every project has, what belongs in each, and the honesty conventions |
+| [Writing style](docs/writing-style.md) | No em dashes, no AI-sounding prose, and why that matters here specifically |
+| [Commit & history](docs/commit-and-history.md) | Conventional Commits, hook-enforced, and what the body is actually for |
+| [Credits](docs/credits.md) | conformIT's own adopted dependencies, pinned and checksum-verified |
+
+### conformIT's own record
+
+| | |
+|---|---|
+| [Decisions](docs/decisions.md) | Every standard that was contested, with the alternative and the cost |
+| [State](docs/STATE.md) | What is real right now, and what is still a claim |
+
+## Development
+
+There is nothing to build. Before a change:
+
+```bash
+python3 -B -m unittest discover -s tests
+bash scripts/conform.sh audit .
+```
+
+The full list is in [AGENTS.md](AGENTS.md).
 
 ## Provenance
 

@@ -5,7 +5,13 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-03. Merged #28. Preparing the first dated release,
+**Last updated:** 2026-12-05. Released 2026.12.1; since then #30 to #35 merged
+(branch protection, changelog and breaking-change rules, design practice, three
+README frameworks), unreleased. conformIT's README moved to its own standard.
+Open: a 2026.12.2 release waits on the maintainer; no Dependabot config or
+commit-msg hook installed here.
+
+Earlier, 2026-12-03. Merged #28. Preparing the first dated release,
 2026.12.1: the reusable audit now audits the caller's own repository by default,
 reporting is optional, and adopter templates and a guide exist (#50). flashDK
 still needs its secret name fixed and its pin moved (the maintainer's).

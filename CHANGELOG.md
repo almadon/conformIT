@@ -20,8 +20,20 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
   fails the run. Act on the finding; there is no switch to ignore it.
   ([#18](https://github.com/almadon/conformIT/pull/18))
 
+Since `2026.12.1`: new default-branch protection and changelog checks, rules for
+breaking changes and design practice, and three README frameworks. Nothing new
+fails an audit.
+
+### What you need to do
+
+1. Nothing is required. To get the new audit warnings in your own repository,
+   move your pin once a release containing these is cut.
+
 ### Changes
 
+- **Docs**: conformIT's own README now follows its standard: a banner, separate
+  status and LLM boxes, and the standard section order, which it had been failing
+  its own audit on. ([#36](https://github.com/almadon/conformIT/pull/36))
 - **Added**: Three README frameworks (Showcase, Field Guide, Reference Card) with
   templates, a recolourable banner and logo, and a guide. Project status and LLM
   use now each have their own admonition so neither is missed, replacing the
