@@ -7,7 +7,7 @@ Each entry has a type, a link to the pull request, and the reason for the change
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
-## Unreleased
+## [2026.12.2] - 2026-12-05
 
 ### Breaking changes
 
@@ -20,8 +20,21 @@ log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
   fails the run. Act on the finding; there is no switch to ignore it.
   ([#18](https://github.com/almadon/conformIT/pull/18))
 
+This release adds default-branch protection and changelog checks, rules for
+breaking changes and design practice, and three README frameworks. Nothing new
+fails an audit, and nothing newly breaks: the two changes above arrived in
+`2026.12.1`.
+
+### What you need to do
+
+1. Nothing is required. To get the new audit warnings in your own repository,
+   move your pin to `@2026.12.2`.
+
 ### Changes
 
+- **Docs**: conformIT's own README now follows its standard: a banner, separate
+  status and LLM boxes, and the standard section order, which it had been failing
+  its own audit on. ([#36](https://github.com/almadon/conformIT/pull/36))
 - **Added**: Three README frameworks (Showcase, Field Guide, Reference Card) with
   templates, a recolourable banner and logo, and a guide. Project status and LLM
   use now each have their own admonition so neither is missed, replacing the

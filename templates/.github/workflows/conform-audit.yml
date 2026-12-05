@@ -23,7 +23,7 @@ jobs:
   audit:
     # Pinned to a release. Releases are never moved; a newer one arrives as a
     # Dependabot pull request (see templates/.github/dependabot.yml).
-    uses: almadon/conformIT/.github/workflows/reusable-audit.yml@2026.12.1
+    uses: almadon/conformIT/.github/workflows/reusable-audit.yml@2026.12.2
     # with:
     #   # Keep the full findings (file and line) in a PRIVATE repository of yours.
     #   # Make one from https://github.com/almadon/conformIT-reporting-template
