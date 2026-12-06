@@ -7,7 +7,25 @@ Each entry has a type, a link to the pull request, and the reason for the change
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
-## Unreleased
+## [2026.12.3] - 2026-12-06
+
+### Breaking changes
+
+**Since 2026.12.1** (carried for about five releases)
+
+- **Changed (breaking)**: With no `targets`, the reusable audit now audits the
+  repository that calls it, not conformIT's own list. List `targets` if you
+  relied on the old behaviour. ([#29](https://github.com/almadon/conformIT/pull/29))
+- **Changed (breaking)**: A match against known malware is now critical and
+  fails the run. Act on the finding; there is no switch to ignore it.
+  ([#18](https://github.com/almadon/conformIT/pull/18))
+
+A small release: one rule added to the update policy. Nothing new fails an
+audit, and nothing newly breaks.
+
+### What you need to do
+
+1. Nothing is required. Move your pin to `@2026.12.3` to stay current.
 
 ### Changes
 

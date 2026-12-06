@@ -17,7 +17,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     permissions:
       contents: read
-    uses: almadon/conformIT/.github/workflows/reusable-notify.yml@2026.12.2
+    uses: almadon/conformIT/.github/workflows/reusable-notify.yml@2026.12.3
     with:
       event: build-failed
       repo: ${{ github.repository }}
