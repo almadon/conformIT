@@ -7,6 +7,16 @@ Each entry has a type, a link to the pull request, and the reason for the change
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
+## Unreleased
+
+### Changes
+
+- **Docs**: A yanked release is now a second reason to take a version before the
+  cooldown has passed, when every unyanked release is still inside the window.
+  The exemption needs a recorded reason and a removal date, like a security fix.
+  This came from flashDK, where cargo-deny failed on a yanked crate and the only
+  good release was 4 days old. ([#37](https://github.com/almadon/conformIT/pull/37))
+
 ## [2026.12.2] - 2026-12-05
 
 ### Breaking changes

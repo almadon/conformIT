@@ -101,6 +101,15 @@ that version; read what changed; let CI run; have a person merge. If the
 package manager's age setting blocks it, exempt **that package at that
 version only**, with a reason and a removal date. Never switch the setting off.
 
+**When the version you have is yanked.** A yanked release is one its author has
+withdrawn, and a scanner such as cargo-deny will fail on it. If every older
+release is also yanked, the only good version may still be inside the waiting
+period. In that case, and only that case, take the newest unyanked release
+before it has aged. Check that it really is the only unyanked one, pin exactly
+it, read what changed, and record an exemption with the reason and a removal
+date. Drop the exemption once the release has aged past the window. If an older
+unyanked release exists, use that and keep waiting.
+
 ## Not falling behind is enforced too
 
 A cooldown with no upper limit turns into never updating.
