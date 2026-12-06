@@ -2638,3 +2638,29 @@ project READMEs with one blockquote are not wrong until they are next edited.
 
 **Cost:** three templates to keep in step. **What would justify revisiting:**
 projects fitting none of the three.
+
+## 56. Proposed: a yanked version is a second reason to step outside the cooldown
+
+**Proposed** in this pull request, from flashDK's case as relayed to conformIT by
+that project's session, which said the maintainer asked for it. Whether the
+maintainer wants this wording is for them to confirm in review. This adds to
+#26 and does not rewrite it.
+
+**The case.** flashDK's cargo-deny failed on a yanked crate, `pin-project-lite`
+0.2.17. Every older release was yanked too, and the only good release, 0.2.19,
+was 4 days old against a 7-day cooldown. The cooldown and the scanner
+contradicted each other.
+
+**Chosen.** `update-policy.md` now allows an exemption when the locked version
+is yanked and every unyanked release is still inside the window, in addition to
+security fixes. It takes the same care as a security fix: pin exactly that
+version, read what changed, and record the reason and a removal date. If an
+older unyanked release exists, there is nothing to exempt.
+
+**Rejected.** Ignoring the yanked-crate failure until the release ages: it
+leaves the build red or the scanner switched off, which is worse. Lowering the
+cooldown for everyone: one rare case does not justify it.
+
+**Cost:** one more door out of the cooldown, which only a reviewer can check.
+**What would justify revisiting:** exemptions of this kind becoming routine, or
+one being left past its removal date.

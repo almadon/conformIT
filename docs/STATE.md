@@ -5,7 +5,7 @@ have been applied to a real project and the process has settled. Per
 [documentation-standard.md](documentation-standard.md), `STATE.md` is the
 one document with an expiry.
 
-**Last updated:** 2026-12-05. Releasing 2026.12.2: #30 to #36 (branch
+**Last updated:** 2026-12-06. Releasing 2026.12.3 (#37, a cooldown exemption for yanked releases). 2026.12.2 covered #30 to #36 (branch
 protection, changelog and breaking-change rules, design practice, three README
 frameworks, conformIT's own README). Open: no Dependabot config or commit-msg
 hook installed here.

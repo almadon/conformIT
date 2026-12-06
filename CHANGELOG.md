@@ -7,6 +7,34 @@ Each entry has a type, a link to the pull request, and the reason for the change
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
+## [2026.12.3] - 2026-12-06
+
+### Breaking changes
+
+**Since 2026.12.1** (carried for about five releases)
+
+- **Changed (breaking)**: With no `targets`, the reusable audit now audits the
+  repository that calls it, not conformIT's own list. List `targets` if you
+  relied on the old behaviour. ([#29](https://github.com/almadon/conformIT/pull/29))
+- **Changed (breaking)**: A match against known malware is now critical and
+  fails the run. Act on the finding; there is no switch to ignore it.
+  ([#18](https://github.com/almadon/conformIT/pull/18))
+
+A small release: one rule added to the update policy. Nothing new fails an
+audit, and nothing newly breaks.
+
+### What you need to do
+
+1. Nothing is required. Move your pin to `@2026.12.3` to stay current.
+
+### Changes
+
+- **Docs**: A yanked release is now a second reason to take a version before the
+  cooldown has passed, when every unyanked release is still inside the window.
+  The exemption needs a recorded reason and a removal date, like a security fix.
+  This came from flashDK, where cargo-deny failed on a yanked crate and the only
+  good release was 4 days old. ([#37](https://github.com/almadon/conformIT/pull/37))
+
 ## [2026.12.2] - 2026-12-05
 
 ### Breaking changes
