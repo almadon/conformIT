@@ -309,7 +309,7 @@ implied.
 
 ### Dates are absolute
 
-Write "split out of the `rmrg` monorepo into its own repo on 2026-08-11,"
+Write "split out of the `monorepo` into its own repo on 2026-08-11,"
 not "recently" or "last month." Relative dates in a document with no visible
 edit date go stale within a quarter and nobody can tell.
 

@@ -1017,8 +1017,8 @@ write`, has to replace it (and the organization has to allow fine-grained
 tokens), or the publish step fails. Also: callers pinned to
 `almadon/conformIT/.github/workflows/reusable-audit.yml@v4` depend on
 GitHub redirecting `uses:` references after a transfer, which I did not
-verify and would not rely on. A search of the `almadon`, `SerenIT-org`
-and `tmeuze` accounts found no such callers other than conformIT itself.
+verify and would not rely on. A search of the maintainer's
+three accounts found no such callers other than conformIT itself.
 `VERIFY`: the redirect behaviour for `uses:` after a transfer.
 
 **Rejected:** leaving `reporting_repo` pointing at the old private repo
@@ -1035,8 +1035,8 @@ reconsider; nothing suggests that yet.
 Checking `flashctrl/flashDK`, the only caller of conformIT outside this
 repo, found that the section above was wrong in three ways.
 
-**The caller search missed it.** It covered `almadon`, `SerenIT-org` and
-`tmeuze`, not `flashctrl`, the org flashDK lives in. The reason is
+**The caller search missed it.** It covered three of the maintainer's accounts, not
+the fourth, the org flashDK lives in. The reason is
 structural: nothing in this repo lists who calls the reusable workflow, so
 "search the accounts I remember" was the only method available, and it
 only finds what it remembers to look in. The sweep repeated this time
@@ -1424,8 +1424,8 @@ place, which today they are not.
 ## 26. A release-age cooldown for dependencies, Actions and images
 
 Requested by the Projects Coordinator and stated as approved by the user.
-The trigger: the burnand.shop Forgejo build failed because the runner
-`runner-rmrg` on the host Sibeles was running a three-month-old cached
+The trigger: a website's Forgejo build failed because a runner
+on a build host was running a three-month-old cached
 `node:22-bookworm` (Node 22.23.1) while Astro 7 needs 22.23.4 or later.
 Nothing ever refreshed the image. That is the stale half of the problem;
 the opposite half is adopting a release the minute it appears, which is how
@@ -1530,7 +1530,7 @@ back, so the audit checks that it is configured.
 - **Runner image age.** The failure that started this lived in a cached
   image on a runner host, which no repository file shows. The audit cannot
   see it. The fix is the scheduled pull and restart owned by the Consigliere
-  session on Sibeles (`/opt/forgejo/runner/rmrg/config.yml`, label
+  session on the runner host (the runner's `config.yml`, label
   `node:docker://node:22-bookworm`), and the runner documentation by
   framework-rose. Neither was inspected here.
 - Whether Dependabot security updates are switched on is a repository
