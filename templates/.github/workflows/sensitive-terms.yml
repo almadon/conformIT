@@ -1,0 +1,41 @@
+# Checks this repository against a private denylist of real values (your
+# domains, hostnames, usernames), so they are not written into a public repo.
+# See docs/security-posture.md rule 10.
+#
+# Needs one repository or organisation secret, CONFORM_DENYLIST: one extended
+# regular expression per line. The list must not be committed anywhere public,
+# which is why it comes from a secret. Without the secret, or on a pull request
+# from a fork (which cannot read secrets), the check warns and passes.
+#
+# Copy scripts/sensitive-terms.sh from conformIT's templates/ into this
+# repository first. Private repositories are skipped: real values belong there.
+name: sensitive-terms
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+permissions: {}
+
+jobs:
+  sensitive-terms:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Files
+        env:
+          CONFORM_DENYLIST: ${{ secrets.CONFORM_DENYLIST }}
+        run: bash scripts/sensitive-terms.sh --tree
+      - name: Pull request text
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          CONFORM_DENYLIST: ${{ secrets.CONFORM_DENYLIST }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | bash scripts/sensitive-terms.sh --text

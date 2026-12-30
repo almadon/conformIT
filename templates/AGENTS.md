@@ -40,6 +40,13 @@ meant to be loaded into context, not read end to end.
 10. Keep a session log at `chats/{tool}/YYYY-MM-DD-{project}-{topic}.md`
     for significant work. Markdown, human-readable, never committed
     (`chats/` is gitignored).
+11. Before any write, commit or pull request, check the repository's
+    visibility (`gh repo view --json visibility -q .visibility`). If it is
+    not `PRIVATE`, or you can't tell, write no keys, tokens, usernames,
+    personal hostnames or FQDNs, IP addresses, private paths, or anything
+    from a private repo, in files, commits, PR text, issues or logs. Use
+    `example.com`, `192.0.2.1`, `alice`. See
+    [docs/security-posture.md](docs/security-posture.md) rule 10.
 
 ## Repository setup
 
