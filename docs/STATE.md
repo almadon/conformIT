@@ -95,13 +95,13 @@ decision #27 with a triage, not adopted. A scanner false positive on email-
 shaped clone URLs is confirmed and not fixed.
 
 Earlier, 2026-11-24. Release-age cooldown (decision #26), requested by the Projects Coordinator
-after a stale cached `node:22-bookworm` image broke the burnand.shop build. A
+after a stale cached `node:22-bookworm` image broke a website build. A
 `cooldown` audit check reads config only and warns on a missing Dependabot or
 Renovate cooldown, a Forgejo repo with no security-update path, missing npm or
 pnpm release-age settings, and base images with no digest. conformIT itself
 has no updater config and does not conform. The audit cannot see the runner
 image age that caused the incident; that fix belongs to the Consigliere
-session on Sibeles. Renovate's digest handling needs a version check (see
+session on the runner host. Renovate's digest handling needs a version check (see
 #26).
 
 Earlier, 2026-10-26. Fifteenth session: conformIT moved to
@@ -271,8 +271,8 @@ categories already drafted. See "gaps against that scope" below.
   licensing-and-provenance, documentation-standard, writing-style,
   commit-and-history, plus this file and decisions.md.
 - **They are derived from a survey of nine repos** under
-  `~/Workspaces/Apps`: Alfred, Kisbo, anjunatree, kuzka, novak, rmrg (5
-  sub-repos), snapjudgement, tooling-as. The survey read committed docs and
+  a projects directory: eight projects, one of them a monorepo of 5
+  sub-repos. The survey read committed docs and
   configs only. Session transcripts were deliberately not mined, a call made
   at kickoff.
 - **`docs/decisions.md` records nine decisions** as of 2026-08-24, including
@@ -379,8 +379,8 @@ but don't themselves fix:
    surveyed does it yet, conformIT included until this session's README
    update.
 4. **`.claude/settings.local.json` files are ad-hoc accretions.**
-   `rmrg/burne` has 30+ entries, many one-off `cp` commands frozen from a
-   single session. `rmrg/xenia` has a single 400-character compound
+   one project has 30+ entries, many one-off `cp` commands frozen from a
+   single session. another has a single 400-character compound
    command. None of this grants anything useful going forward; it's noise.
    A shared baseline of genuinely reusable read-only permissions would
    replace most of it.

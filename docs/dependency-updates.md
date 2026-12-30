@@ -8,7 +8,7 @@ live with it. Items marked VERIFY have not been confirmed.
 
 Two risks pull in opposite directions. A dependency that is never refreshed
 goes stale until a build breaks (a three-month-old cached `node:22-bookworm`
-did that to burnand.shop). A dependency that floats takes whatever was
+did that to a website build). A dependency that floats takes whatever was
 published a minute ago, including a hijacked release. The answer is four
 steps, in this order.
 

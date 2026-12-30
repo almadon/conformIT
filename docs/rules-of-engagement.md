@@ -105,7 +105,7 @@ Before adding a service, check whether one already running does the job.
 Two worked examples from the source repos:
 
 - "IPv4/CIDR matching is hand-rolled (no dependency needed for ~15 lines of
-  bitwise math)," from `rmrg/guestport/README.md`.
+  bitwise math)," from one project's README.
 - Adopting Hindsight, which speaks MCP natively, let **~400 lines of
   first-party shim code be deleted**, per
   `novak/docs/architecture.md`.
