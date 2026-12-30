@@ -7,6 +7,18 @@ Each entry has a type, a link to the pull request, and the reason for the change
 This file starts at pull request 3, after `v4`. Earlier history is in the git
 log, [docs/decisions.md](docs/decisions.md) and [docs/STATE.md](docs/STATE.md).
 
+## Unreleased
+
+### Changes
+
+- **Added**: A rule that real values (keys, tokens, usernames, personal hostnames,
+  addresses, anything from a private repository) are never written to a repository
+  that is not private, checked before the write and not only after. It comes with
+  a short instruction for `AGENTS.md`, a denylist scanner whose list is kept
+  outside the repository, and a workflow template. Nothing fails an audit; the
+  workflow warns until you supply the denylist.
+  ([#38](https://github.com/almadon/conformIT/pull/38))
+
 ## [2026.12.3] - 2026-12-06
 
 ### Breaking changes

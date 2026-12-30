@@ -164,6 +164,90 @@ any other user at a public forge, and a hostname that merely contains the
 letters, such as `notexample.ts.net`. Replace a real address or host with one
 of these. Do not widen the list to make a real one pass.
 
+## Rule 10. Real values stay in private repos, and the check comes before the write
+
+Rule 9 finds what got into a public repository. This rule is about not putting
+it there in the first place, which is cheaper and, for a secret, the only
+version that works: once a value has been pushed to a public place it has to be
+treated as published.
+
+**The rule.** Nothing identifying or secret is written to a repository that is
+not private. That covers files, commit messages, pull request titles and bodies,
+issues and comments, release notes and changelog entries, and CI logs. The
+list:
+
+- keys, tokens, passwords and certificates;
+- real usernames and handles used as examples;
+- personal hostnames, domains and FQDNs;
+- IP addresses, including LAN and tailnet ones;
+- private filesystem paths;
+- anything learned from a private repository: its name, its layout, its
+  configuration.
+
+Real values live in private repositories, in a secret store, or on the machine
+that uses them. In public text use values that cannot belong to anyone:
+`example.com`, `example.org` and `example.net` for names, `192.0.2.0/24`,
+`198.51.100.0/24` and `203.0.113.0/24` for IPv4 addresses (RFC 5737),
+`2001:db8::/32` for IPv6 (RFC 3849), and `alice` and `bob` for people. The table
+under rule 9 lists the rest.
+
+**Before writing, an agent checks.** Before any write, commit or pull request
+in a repository, check whether it is private:
+
+```bash
+gh repo view --json visibility -q .visibility
+```
+
+Anything other than `PRIVATE`, or a result you could not get, is treated as
+public. Then read what you are about to write against the list above. This is
+a standing instruction, so it lives in the project's `AGENTS.md`
+([`templates/AGENTS.md`](../templates/AGENTS.md) carries it as rule 11), where
+the agent reads it before it starts and not after.
+
+**Enforcement beyond instructions.** An instruction is a request, and a model
+or a tired person will miss things. Two checks back it up:
+
+- Secret scanning (gitleaks), and the private-address check in
+  `scripts/conform.sh audit`, both described under rule 9.
+- A denylist of the real values you know about, run before commit and in CI
+  with [`templates/scripts/sensitive-terms.sh`](../templates/scripts/sensitive-terms.sh)
+  and [`templates/.github/workflows/sensitive-terms.yml`](../templates/.github/workflows/sensitive-terms.yml).
+  The design point is that **the denylist itself must never live in a public
+  repository**, because a list of your real domains and hostnames is exactly
+  the disclosure you are trying to prevent. The script reads it from a file
+  outside the repository, or from a secret at run time, and refuses to run if
+  the file is inside the repository it is checking. It prints the file and line
+  of a match, never the matched text, so a hit does not copy the value into a
+  log.
+
+The same script can check a commit message or a pull request's text from
+standard input (`--text`), which is how the workflow covers the places a file
+scan cannot reach. Issues and comments are not covered by any check here; the
+agent's own check is the only protection for those.
+
+**When something is caught.**
+
+1. Not pushed yet: replace the value with a placeholder and commit again. Nothing
+   else is needed.
+2. Already pushed to a public place: a secret is **rotated first**, then removed.
+   Deleting it in a later commit does not unpublish it; it stays in history and
+   in every fork and clone. Tell everyone who shares the credential.
+3. A hostname, address or private name that was pushed: replace it going forward
+   and decide whether the exposure matters. Changing the host or address is
+   the real fix when it does.
+4. Rewriting history is not part of this rule. It can help in the first minutes
+   on a branch nobody has fetched, and it is the owner's call after that. It
+   never replaces rotating a secret.
+
+**What this cannot do.** A denylist only knows what you put in it, and an agent
+can only avoid what it recognises. A clean check means nothing obvious was
+found. Be especially careful with text pasted in from a private repository or a
+private chat, since that is where a real value is most likely to arrive
+unnoticed.
+
+**Cost.** One more step before each write, a secret to maintain for the
+denylist, and an occasional false hit on a pattern that is too loose.
+
 ## What this does not cover
 
 Nothing here addresses a compromised developer machine, a malicious

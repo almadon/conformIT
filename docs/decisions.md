@@ -2664,3 +2664,61 @@ cooldown for everyone: one rare case does not justify it.
 **Cost:** one more door out of the cooldown, which only a reviewer can check.
 **What would justify revisiting:** exemptions of this kind becoming routine, or
 one being left past its removal date.
+
+## 57. Proposed: real values never go into a non-private repository
+
+**Proposed** in this pull request, and not merged: the maintainer decides. It
+was relayed by the Projects Coordinator as the maintainer's words: sensitive
+information (keys, tokens, usernames, hostnames, addresses and the like) should
+never be written into a non-private repository, as a rule, before the agent
+starts writing to it.
+
+**Chosen.** Rule 10 in `security-posture.md`, which complements rule 9. Rule 9
+finds what got into a public repository; rule 10 tries to stop it getting there.
+It has three parts:
+
+- the rule itself, with reserved placeholders for examples (RFC 5737 and 3849
+  address ranges, `example.com`, `alice`);
+- a before-writing check for agents, as rule 11 in `templates/AGENTS.md`: look
+  at the repository's visibility first, and treat anything not `PRIVATE`, or
+  unknown, as public;
+- a denylist check, `templates/scripts/sensitive-terms.sh` with a workflow
+  template. It runs before commit, in CI, and over commit and pull request text.
+
+**The design point.** The denylist of real domains and hostnames must not live in
+a public repository, because the list is the disclosure. The script reads it from
+a file outside the repository or from a secret at run time, refuses a file that
+is inside the repository, and prints only file and line, never the matched text.
+With no denylist it warns and passes, so adopting the workflow before the secret
+exists does not break anything.
+
+**What to do on a hit** is in the rule: replace before pushing; rotate a secret
+first if it was pushed; history rewriting is not part of the rule, and never
+replaces rotating.
+
+**Rejected.** Failing the audit on every public repository that lacks the
+denylist workflow: this is a new rule with no base of conforming projects, so it
+follows the pattern of #26 and warns first. Putting a shared denylist in conformIT
+or any public repository: it would publish exactly what it lists. Scanning issues
+and comments in CI: they are not part of a checkout, and a workflow that reads
+them would need more permission than the rest of the template.
+
+**Suggested first adopters** (as relayed, the maintainer's call): every public
+repository under `almadon/`, `flashctrl/`, and the maintainer's own public
+repositories. Which of those hold real values today is not checked here.
+
+**Cross-checked against** rule 9 (the same three disclosure types, and the
+rotate-first wording), the generify table under it, and the changelog standard:
+release notes and changelog entries are public text and fall under the rule.
+
+
+**Verified.** The scanner's modes (`--tree`, `--staged`, `--text`), a missing
+denylist, an invalid pattern and a denylist inside the repository, by
+`tests/test_sensitive_terms.py`. **Not verified:** the workflow itself has not
+run on GitHub, and Dependabot or zizmor have not looked at it; a pull request
+from a fork cannot read the secret, so it warns and passes (by design, but
+untested here); `git diff --cached` filenames containing newlines are not handled.
+
+**Cost:** one more step before each write, a secret to maintain, and false hits
+from loose patterns. **What would justify revisiting:** the denylist check being
+bypassed with `--no-verify` as a habit, or hits arriving mostly as noise.
